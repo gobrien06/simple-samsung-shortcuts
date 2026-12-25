@@ -276,7 +276,7 @@
     var text = state.clock24 ? ('0' + h).slice(-2) + ':' + m : (h % 12 || 12) + ':' + m + (h < 12 ? ' AM' : ' PM');
     if ($('clock').textContent !== text) $('clock').textContent = text;
   }
-  // Burn-in protection: still elements move 2px a minute within a 12px square.
+  // Burn-in protection: still elements move 2px a minute within an area of 12 by 14 pixels.
   // The stage stays put because the live video has to line up with it.
   var minute = 0;
   function sweep(t, steps) { t %= 2 * steps; return Math.min(t, 2 * steps - t); }
@@ -390,7 +390,7 @@
   }
   function showLog() {
     TV.details().catch(function (e) { return 'Details unavailable: ' + e.name; }).then(function (text) {
-      $('log').textContent = 'Launcher 0.13.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
+      $('log').textContent = 'Launcher 0.13.1   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
         '\n\n' + TV.history.join('\n') + '\n\nPress any button to close.';
       $('log').hidden = false;
     });

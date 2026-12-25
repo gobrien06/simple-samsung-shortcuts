@@ -69,8 +69,9 @@ main > * { pointer-events: auto; }
 
 /* Burn-in protection: main.js changes --dx and --dy every minute. */
 #clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #stage img { transform: translate(var(--dx), var(--dy)); }
-/* Keep #page narrower than the screen: if anything sticks out on the right, the TV zooms out and shows a white border. */
-#page { width: 1300px; }
+/* Keep these smaller than the screen, with room to move: if anything sticks out, the TV can zoom out and show a white border. */
+#page { width: 1300px; height: 1060px; }
+#picker { width: 1400px; height: 1060px; }
 /* Settings move aside so the open rail never covers their labels. */
 .rail #page { transform: translate(calc(160px + var(--dx)), var(--dy)); }
 /* Four devices: smaller tiles, same total height as the stage. */
