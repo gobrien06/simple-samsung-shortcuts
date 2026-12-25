@@ -1,0 +1,140 @@
+/* Fixed 1920x1080 canvas. The TV browser is Chromium 85, so no newer CSS here.
+   Smallest text is 22px so it stays readable from a sofa. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { --dx: 0px; --dy: 0px; --bg: #0b0c0f; --panel: #1a1c21; --edge: rgba(255,255,255,.1); --text: #fff; --soft: #fff; --row: rgba(255,255,255,.055); --focus: #eceef1; --on-focus: #121418; --tint: .4; }
+body[data-theme="light"] { --bg: #e9eaec; --panel: #f8f8f9; --edge: rgba(0,0,0,.08); --text: #191c20; --soft: #191c20; --row: rgba(255,255,255,.65); --focus: #191c20; --on-focus: #fff; --tint: .16; }
+body[data-theme="black"] { --bg: #000; --panel: #0e0f11; --row: #0e0f11; --tint: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+/* No page background: on the TV the live preview sits behind the page. #ambient paints the backdrop. */
+body { color: var(--text); font: 400 26px/1.35 "SamsungOne", "Segoe UI", sans-serif; }
+svg { display: block; }
+
+.appletv { --a: #0f1828; --b: #2d4568; --c: #8ba6c8; }
+.switch { --a: #26120f; --b: #7d3d34; --c: #d3a084; }
+.steamdeck { --a: #0c1d1d; --b: #28595a; --c: #92b8a8; }
+.ps5 { --a: #10142c; --b: #3b447c; --c: #abb2e0; }
+.xbox { --a: #0f1a11; --b: #365638; --c: #a5c296; }
+.pc { --a: #1a1424; --b: #4d4166; --c: #b3a5cc; }
+.bluray { --a: #0b1a24; --b: #245068; --c: #8fc0d2; }
+.soundbar { --a: #1f1a10; --b: #62543a; --c: #cdbb93; }
+.other, .new, .none { --a: #15171b; --b: #3c4149; --c: #9aa1ab; }
+/* Artwork is ready-made images (dev/bake.js): the TV stutters when vector art or grain is animated. */
+
+/* Backdrop with a permanent rounded opening for live video. #plug fills the opening until the video is ready,
+   so nothing large is redrawn when the preview starts or stops. */
+#ambient { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#frame { position: absolute; left: 176px; top: 200px; width: 1152px; height: 648px; border-radius: 28px; box-shadow: 0 0 0 1400px var(--bg); }
+#plug { position: absolute; left: 175px; top: 199px; width: 1154px; height: 650px; background: var(--bg); will-change: opacity; }
+.live #plug { opacity: 0; }
+/* One ready-drawn glow per device, with the same opening. Only on the home screen. */
+#glow img { position: absolute; top: 0; left: 520px; width: 1400px; height: 900px; opacity: 0; will-change: opacity; }
+#glow img.on { opacity: var(--tint); }
+.sub #glow { display: none; }
+
+#clock { position: absolute; left: 1364px; top: 92px; font-size: 72px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+
+#side { position: absolute; top: 200px; left: 56px; width: 80px; padding: 8px; border-radius: 24px; background: var(--row); border: 1px solid var(--edge); overflow: hidden; }
+#side.open { width: 256px; background: var(--panel); }
+#menu { list-style: none; }
+#menu li { display: flex; align-items: center; gap: 18px; height: 62px; padding: 0 17px; margin-bottom: 4px; border-radius: 16px; color: var(--soft); white-space: nowrap; }
+#menu li:last-child { margin-bottom: 0; }
+#menu li span { opacity: 0; }
+#side.open li span { opacity: 1; }
+#menu svg { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#menu li.current { color: var(--text); background: var(--row); }
+#menu li.on { color: var(--on-focus); background: var(--focus); }
+
+main { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; pointer-events: none; }
+main > * { pointer-events: auto; }
+#stage { position: absolute; left: 176px; top: 200px; width: 1152px; height: 648px; }
+.view { position: absolute; top: 0; left: 0; width: 1152px; height: 648px; opacity: 0; }
+.view.on { opacity: 1; }
+#stage img, .art img { display: block; width: 100%; height: 100%; }
+.live #stage { opacity: 0; }
+/* Badge on the picture: red while live, dark for anything else. */
+#status { position: absolute; left: 200px; top: 780px; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 22px; font-weight: 600; line-height: 44px; color: #fff; background: #24272d; }
+#status:empty { display: none; }
+.live #status { background: #c9202f; letter-spacing: .06em; text-transform: uppercase; }
+.live #status::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 5px; background: #fff; vertical-align: 2px; }
+#cards { position: absolute; left: 1368px; top: 200px; }
+.card { display: flex; align-items: center; width: 456px; margin-bottom: 24px; color: var(--soft); }
+.art { flex: none; width: 200px; height: 200px; }
+.text { margin-left: 32px; min-width: 0; }
+.text span { display: block; font-size: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.text small { display: block; margin-top: 4px; font-size: 22px; color: var(--soft); }
+.card { position: relative; }
+.card::before { content: ""; position: absolute; top: -4px; left: -4px; width: 208px; height: 208px; border-radius: 32px; border: 5px solid var(--focus); opacity: 0; will-change: opacity; }
+.card.on::before { opacity: 1; }
+
+/* Burn-in protection: main.js changes --dx and --dy every minute. */
+#clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #stage img { transform: translate(var(--dx), var(--dy)); }
+/* Keep #page narrower than the screen: if anything sticks out on the right, the TV zooms out and shows a white border. */
+#page { width: 1300px; }
+/* Settings move aside so the open rail never covers their labels. */
+.rail #page { transform: translate(calc(160px + var(--dx)), var(--dy)); }
+/* Four devices: smaller tiles, same total height as the stage. */
+#cards.four .art { width: 144px; height: 144px; }
+#cards.four .card::before { width: 152px; height: 152px; border-radius: 24px; }
+#nothing { position: absolute; left: 1368px; top: 200px; width: 420px; }
+
+#question { position: absolute; left: 180px; top: 88px; font-size: 40px; font-weight: 500; line-height: 1.2; }
+#choices { position: absolute; left: 176px; top: 216px; width: 1180px; display: flex; flex-wrap: wrap; }
+.choice { width: 236px; height: 288px; }
+.choice .art { width: 196px; height: 196px; }
+.choice span { display: block; width: 196px; margin-top: 18px; text-align: center; }
+.choice .art { border-radius: 27px; }
+.choice.on .art { box-shadow: 0 0 0 4px var(--focus); }
+.choice.on span { font-weight: 600; }
+
+#title { position: absolute; left: 180px; top: 88px; font-size: 40px; font-weight: 500; line-height: 1.2; }
+#rows { position: absolute; left: 176px; top: 200px; width: 960px; }
+.row { display: flex; justify-content: space-between; align-items: center; height: 76px; padding: 0 28px; margin-bottom: 10px; border-radius: 18px; background: var(--row); }
+.row b { font-weight: 400; color: var(--soft); }
+.row.on { background: var(--focus); color: var(--on-focus); }
+.row.on b { color: inherit; }
+.row .toggle { position: relative; width: 64px; height: 36px; border-radius: 18px; background: #6d7683; font-size: 0; }
+.row .toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 14px; background: #fff; }
+.row .toggle.on { background: #3a7f78; }
+.row .toggle.on::after { left: 32px; }
+#hint { position: absolute; left: 180px; top: 868px; color: var(--soft); font-size: 24px; }
+#tip { position: absolute; left: 180px; top: 868px; font-size: 24px; }
+#message { position: absolute; left: 480px; top: 868px; width: 848px; text-align: right; font-size: 24px; }
+
+#log { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; padding: 60px 80px; background: #0b0c0f; color: #fff; font: 400 24px/1.4 "SamsungOne", "Segoe UI", sans-serif; white-space: pre-wrap; overflow: hidden; }
+#mock { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(160deg, #20303f 55%, #3d5a4c 55%, #263c35); }
+#mock.preview { z-index: -1; width: 1152px; height: 648px; }
+#mock.full { top: 0; left: 0; width: 1920px; height: 1080px; }
+#dim { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; background: #000; opacity: 0; pointer-events: none; transition: opacity 1s; }
+#dim.on { opacity: .9; }
+
+/* Light motion: opacity and transform only, so the TV's graphics chip does the work. */
+.view { transform: scale(.975); transition: opacity .2s ease-out, transform .28s cubic-bezier(.2,.8,.3,1); will-change: opacity, transform; }
+.view.on { transform: none; }
+#glow img { transition: opacity .3s ease-out; }
+.card::before { transform: scale(.97); transition: opacity .12s ease-out, transform .2s cubic-bezier(.2,.8,.3,1); will-change: opacity, transform; }
+.card.on::before { transform: none; }
+#menu li span { transition: opacity .16s ease-out; }
+main { animation: appear .18s ease-out; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* Way B: video plays behind the page, so everything on the page gets out of the way. */
+.under > *:not(#mock) { visibility: hidden; }
+
+/* Arranging: a handle on each tile, and the picked-up tile grows a little. */
+.handle { display: none; position: absolute; left: 140px; top: 140px; width: 48px; height: 48px; padding: 10px; border-radius: 24px; background: rgba(0,0,0,.6); color: #fff; }
+.handle svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cards.four .handle { left: 88px; top: 88px; }
+.arranging .handle { display: block; }
+.card.held { transform: translateX(20px); }
+.card.held .handle { background: #fff; color: #121418; }
+.card { transition: transform .16s ease-out; }
+
+/* Choice list beside the setting it belongs to. */
+#list { position: absolute; left: 1160px; top: 200px; width: 300px; padding: 8px; border-radius: 24px; list-style: none; background: var(--panel); border: 1px solid var(--edge); animation: appear .14s ease-out; }
+#list li { height: 54px; padding: 0 20px; border-radius: 16px; line-height: 54px; }
+#list li.on { background: var(--focus); color: var(--on-focus); }
+
+#namer { left: 180px; top: 88px; width: 960px; height: auto; }
+#namer h1 { font-size: 40px; font-weight: 500; line-height: 1.2; }
+#namer input { display: block; width: 640px; height: 84px; margin: 64px 0 20px; padding: 0 28px; border: 4px solid var(--focus); border-radius: 18px; outline: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 32px; }

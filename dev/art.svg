@@ -1,0 +1,53 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-dark" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#4a5262"/><stop offset=".45" stop-color="#1c212b"/><stop offset="1" stop-color="#0b0e13"/></linearGradient>
+    <linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="g-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d5dae3"/></linearGradient>
+    <radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="art-appletv" viewBox="40 22.5 240 135">
+    <ellipse cx="160" cy="140" rx="84" ry="13" fill="url(#g-shadow)"/>
+    <rect x="112" y="42" width="96" height="96" rx="27" fill="url(#g-dark)"/>
+    <path d="M149 75.500v29c0 3 3.200 4.800 5.800 3.200l23-14.500c2.400-1.500 2.400-4.900 0-6.400l-23-14.500c-2.600-1.600-5.800.2-5.800 3.200z" fill="url(#g-light)"/>
+  </symbol>
+  <symbol id="art-switch" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="138" rx="112" ry="12" fill="url(#g-shadow)"/>
+    <path d="M94 48H84a24 24 0 0 0-24 24v36a24 24 0 0 0 24 24h10z" fill="url(#g-light)"/><path d="M226 48h10a24 24 0 0 1 24 24v36a24 24 0 0 1-24 24h-10z" fill="url(#g-light)"/>
+    <rect x="98" y="48" width="124" height="84" rx="8" fill="url(#g-dark)"/><rect x="106" y="56" width="108" height="68" rx="5" fill="url(#g-screen)"/>
+    <circle cx="77" cy="76" r="7.500" fill="#1c212b"/><circle cx="243" cy="104" r="7.500" fill="#1c212b"/>
+  </symbol>
+  <symbol id="art-steamdeck" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="139" rx="118" ry="12" fill="url(#g-shadow)"/>
+    <rect x="50" y="46" width="220" height="88" rx="36" fill="url(#g-dark)"/><rect x="103" y="56" width="114" height="68" rx="8" fill="url(#g-screen)"/>
+    <circle cx="80" cy="76" r="9" fill="url(#g-light)"/><circle cx="240" cy="76" r="9" fill="url(#g-light)"/>
+    <rect x="71" y="96" width="18" height="18" rx="5" fill="#fff" opacity=".22"/><rect x="231" y="96" width="18" height="18" rx="5" fill="#fff" opacity=".22"/>
+  </symbol>
+  <symbol id="art-ps5" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="152" rx="70" ry="10" fill="url(#g-shadow)"/>
+    <rect x="141" y="34" width="38" height="112" rx="8" fill="url(#g-dark)"/>
+    <path d="M124 30c10-3 22 0 26 8v104c-6 6-16 8-26 6-4-38-4-80 0-118z" fill="url(#g-light)"/><path d="M196 30c-10-3-22 0-26 8v104c6 6 16 8 26 6 4-38 4-80 0-118z" fill="url(#g-light)"/>
+  </symbol>
+  <symbol id="art-xbox" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="152" rx="70" ry="10" fill="url(#g-shadow)"/>
+    <rect x="126" y="32" width="68" height="116" rx="10" fill="url(#g-dark)"/><ellipse cx="160" cy="44" rx="24" ry="5" fill="#a5c296" opacity=".8"/><rect x="137" y="120" width="22" height="3" rx="1.500" fill="#fff" opacity=".5"/><circle cx="180" cy="121" r="3" fill="#fff"/>
+  </symbol>
+  <symbol id="art-pc" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="148" rx="80" ry="10" fill="url(#g-shadow)"/>
+    <path d="M150 118h20l4 24h-28z" fill="url(#g-light)"/><rect x="130" y="138" width="60" height="7" rx="3.500" fill="url(#g-light)"/>
+    <rect x="92" y="36" width="136" height="86" rx="10" fill="url(#g-dark)"/><rect x="99" y="43" width="122" height="72" rx="5" fill="url(#g-screen)"/>
+  </symbol>
+  <symbol id="art-bluray" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="146" rx="70" ry="10" fill="url(#g-shadow)"/>
+    <circle cx="160" cy="88" r="52" fill="url(#g-light)"/><circle cx="160" cy="88" r="36" fill="none" stroke="#1c212b" stroke-opacity=".14" stroke-width="2"/><circle cx="160" cy="88" r="17" fill="url(#g-dark)"/><circle cx="160" cy="88" r="6" fill="#fff"/>
+  </symbol>
+  <symbol id="art-soundbar" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="116" rx="112" ry="10" fill="url(#g-shadow)"/>
+    <rect x="52" y="72" width="216" height="38" rx="19" fill="url(#g-dark)"/><circle cx="82" cy="91" r="10" fill="#fff" opacity=".2"/><circle cx="238" cy="91" r="10" fill="#fff" opacity=".2"/><circle cx="160" cy="91" r="3" fill="#fff"/>
+  </symbol>
+  <symbol id="art-other" viewBox="0 0 320 180">
+    <ellipse cx="160" cy="138" rx="74" ry="10" fill="url(#g-shadow)"/>
+    <path d="M104 56h112a8 8 0 0 1 8 8v26a10 10 0 0 1-4 8l-24 22a10 10 0 0 1-7 3h-58a10 10 0 0 1-7-3l-24-22a10 10 0 0 1-4-8V64a8 8 0 0 1 8-8z" fill="url(#g-dark)"/><rect x="122" y="78" width="76" height="12" rx="6" fill="url(#g-light)"/>
+  </symbol>
+  <symbol id="art-new" viewBox="0 0 320 180"><path d="M160 58v64M128 90h64" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="art-none" viewBox="0 0 320 180"><path d="M132 90h56" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/></symbol>
+</svg>

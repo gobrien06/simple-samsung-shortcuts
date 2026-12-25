@@ -1,0 +1,7 @@
+# Old copies kept while designing
+dev/v*/
+# Never commit packages or signing certificates
+*.wgt
+*.p12
+*.pwd
+*.pri

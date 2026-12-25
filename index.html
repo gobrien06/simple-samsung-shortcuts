@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<title>Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-inputs" viewBox="0 0 24 24"><path d="M3 7h18v6l-3 4H6l-3-4zM8 11h8"/></symbol>
+  <symbol id="i-look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6.900M12 12h8M12 16h6.900"/></symbol>
+  <symbol id="i-general" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+</svg>
+<div id="ambient"><div id="plug"></div><div id="frame"></div><div id="glow"></div></div>
+<div id="clock"></div>
+<main id="home">
+  <div id="stage"></div>
+  <p id="status"></p>
+  <p id="nothing" hidden>Nothing set up yet. Press left and choose Inputs.</p>
+  <div id="cards"></div>
+</main>
+<main id="picker" hidden><h1 id="question"></h1><div id="choices"></div></main>
+<main id="page" hidden><h1 id="title"></h1><div id="rows"></div><p id="hint"></p></main>
+<main id="namer" hidden><h1>Name this device</h1><input id="name" type="text" maxlength="16" autocomplete="off"><p>Leave it empty to use the standard name.</p></main>
+<ul id="list" hidden></ul>
+<div id="tip"></div>
+<nav id="side"><ul id="menu"></ul></nav>
+<div id="message" role="status"></div>
+<div id="mock" hidden></div>
+<div id="log" hidden></div>
+<div id="dim"></div>
+<script src="tv.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
