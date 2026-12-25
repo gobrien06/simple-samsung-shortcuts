@@ -7,7 +7,7 @@
   ];
   var PORTS = [1, 2, 3, 4], PICKER_COLUMNS = 5;
   var STAGE = [176, 200, 1152, 648];   // where #stage sits on screen
-  var PREVIEW_DELAY = 700, AUTOSTART_DELAY = 1500, TV_TIMEOUT = 8000, PORT_CHECK = 10000, NOTICE_TIME = 4000, SIGNAL_WAIT = 8;
+  var PREVIEW_DELAY = 700, AUTOSTART_DELAY = 1500, TV_TIMEOUT = 8000, PORT_CHECK = 10000, NOTICE_TIME = 4000, SIGNAL_WAIT = 8, ASK_AGE = 10000, ASK_CHECK = 500;
   var $ = function (id) { return document.getElementById(id); };
   function typeName(id) { return (TYPES.find(function (t) { return t[0] === id; }) || ['', ''])[1]; }
 
@@ -326,6 +326,30 @@
     clearPreview();
     watching = true; say(''); tv(d.port, true, d.name);
   }
+  // A phone shortcut starts a helper app, which asks for an HDMI port. The TV may load the launcher twice
+  // while that happens, so the request is kept for a few seconds. Returns true if a device was opened.
+  var lastAsk = 0;
+  function openAsked() {
+    var ask = TV.asked(), kept = null, now = Date.now();
+    if (ask) lastAsk = ask.time;
+    try { kept = JSON.parse(localStorage.getItem('asked')); } catch (e) { /* no earlier request */ }
+    if (ask && PORTS.indexOf(ask.port) >= 0 && !(kept && kept.time === ask.time)) { kept = ask; keepAsked(ask); }
+    if (!kept || !kept.port || Math.abs(now - kept.time) > ASK_AGE) return false;
+    var port = kept.port, d = devices().find(function (x) { return x.port === port; });
+    wake(); clearTimeout(autostart); autostart = null;
+    naming = 0; menu = null; drawList(); $('log').hidden = true;
+    focus = port; go(0, false); clearPreview();
+    watching = true; tv(port, true, d ? d.name : 'HDMI ' + port);
+    return true;
+  }
+  // The TV gives no signal when a request reaches a launcher that is already open, so look for new ones.
+  function checkAsked() { var ask = TV.asked(); if (ask && ask.time !== lastAsk) openAsked(); }
+  function keepAsked(ask) { try { localStorage.setItem('asked', JSON.stringify(ask)); } catch (e) { /* works unless the page reloads */ } }
+  // Once a button is pressed the request is done, so a reload must not open it again.
+  function forgetAsked() {
+    var ask = TV.asked();
+    try { if (ask || localStorage.getItem('asked')) keepAsked({ port: 0, time: ask ? ask.time : 0 }); } catch (e) { /* as above */ }
+  }
   function pick(port) {
     picking = port;
     var i = TYPES.findIndex(function (t) { return t[0] === state.slots[port]; });
@@ -366,7 +390,7 @@
   }
   function showLog() {
     TV.details().catch(function (e) { return 'Details unavailable: ' + e.name; }).then(function (text) {
-      $('log').textContent = 'Launcher 0.12.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
+      $('log').textContent = 'Launcher 0.13.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
         '\n\n' + TV.history.join('\n') + '\n\nPress any button to close.';
       $('log').hidden = false;
     });
@@ -384,6 +408,7 @@
     var ok = k === 13, left = k === 37, up = k === 38, right = k === 39, down = k === 40;
     if (!back && !ok && !left && !up && !right && !down) return;
     e.preventDefault();
+    forgetAsked();
     if (wake()) return;
     if (!$('log').hidden) { $('log').hidden = true; return; }
     if (autostart) { clearTimeout(autostart); autostart = null; say(''); return startPreview(); }
@@ -456,13 +481,16 @@
     // the TV may have dropped the video window, so open the same device again.
     var home = returning && now - hiddenAt < HOME_AGAIN;
     returning = false; seen = ''; wake();
+    if (openAsked()) return;
     if (home) { if (watching) tv(0); watching = false; checkPorts(); return go(0, false); }
     d = watching && devices().find(function (x) { return x.port === state.last; });
     if (d) tv(d.port, true, d.name); else { watching = false; checkPorts(); startPreview(); }
   });
   setInterval(tick, 5000); setInterval(checkPorts, PORT_CHECK); setInterval(drift, 60000);
+  setInterval(checkAsked, ASK_CHECK);
   render(); wake(); checkPorts();
-  if (state.autostart && typeName(state.slots[state.last])) {
+  if (openAsked()) { /* a phone shortcut chose the device */ }
+  else if (state.autostart && typeName(state.slots[state.last])) {
     // Any button during this short wait keeps the launcher open.
     autostart = setTimeout(function () { autostart = null; open(); }, AUTOSTART_DELAY);
   } else startPreview();

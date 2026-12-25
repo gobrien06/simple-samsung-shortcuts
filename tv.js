@@ -7,6 +7,7 @@ var TV = (function () {
   function note(text) { history.push((performance.now() / 1000).toFixed(1) + 's  ' + text); if (history.length > 14) history.shift(); }
   function brief(s) { return s ? s.type + s.number + (s.signal === undefined ? '' : ' signal=' + s.signal) : 'none'; }
   if (window.tizen && tizen.tvwindow) {
+    var app = tizen.application.getCurrentApplication();   // kept: looking it up takes the TV over 20 ms
     return {
       simulated: false,
       history: history,
@@ -73,11 +74,19 @@ var TV = (function () {
       comeBack: function () {
         note('hidden: coming back');
         try {
-          tizen.application.launch(tizen.application.getCurrentApplication().appInfo.id,
+          tizen.application.launch(app.appInfo.id,
             function () { note('come back accepted'); }, function (e) { note('come back failed: ' + e.name + ' ' + e.message); });
         } catch (e) { note('come back failed: ' + e.name + ' ' + e.message); }
       },
-      exit: function () { tizen.application.getCurrentApplication().exit(); }
+      // The HDMI port a helper app asked for: {port, time}, or null.
+      asked: function () {
+        try {
+          var data = app.getRequestedAppControl().appControl.data;
+          var hit = data.find(function (d) { return d.key === 'hdmi'; });
+          return hit ? { port: Number(hit.value[0]), time: Number(hit.value[1]) } : null;
+        } catch (e) { return null; }
+      },
+      exit: function () { app.exit(); }
     };
   }
   var box = document.getElementById('mock');
@@ -111,6 +120,8 @@ var TV = (function () {
     hide: function () { return later(function () { box.hidden = true; }); },
     returns: 0,   // how often the launcher asked to come back
     comeBack: function () { TV.returns++; },
+    ask: null,   // set to {port, time} to simulate a helper app
+    asked: function () { return TV.ask; },
     exit: function () { TV.exited = true; }
   };
 })();
