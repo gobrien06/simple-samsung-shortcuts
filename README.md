@@ -171,6 +171,16 @@ curl -X POST http://TV-ADDRESS:8001/api/v2/applications/MinHdmi002.HDMI2
 
 After changing how things look, run `node dev/shots.js` to retake the screenshots above.
 
+### Run the tests
+
+```
+node dev/test.js
+```
+
+This runs the launcher in a hidden Chrome window and takes under a minute. It needs Node.js 22 or later and Chrome, with no packages to install. Add words to run only matching tests, such as `node dev/test.js phone`. GitHub runs them on every push.
+
+The tests cover the launcher's logic and layout, not the real TV. Picture, sound, speed and the remote still need a check with `TV-TEST.md`.
+
 ## Privacy and security
 
 - The launcher makes no internet requests. Its settings stay on the TV.
