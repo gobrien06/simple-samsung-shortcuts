@@ -17,7 +17,7 @@
 
   // set: ports the user chose by hand, which the TV's names never override.
   // slots: port -> type id, 'empty' (shows a tile if something appears) or 'hidden' (never shows one).
-  var state = { slots: null, last: null, autostart: false, theme: 'dark', preview: false, way: 'A', set: {}, order: [], names: {}, home: true, clock24: false, dim: 5 };
+  var state = { slots: null, last: null, autostart: false, theme: 'dark', preview: false, way: 'A', set: {}, order: [], names: {}, home: true, clock24: false, dim: 5, glass: false };
   try { Object.assign(state, JSON.parse(localStorage.getItem('launcher')) || {}); } catch (e) { /* use defaults */ }
   // Live preview was on by default before 0.6 and is slow on the TV, so turn it off once.
   if (!state.v) { state.v = 6; state.preview = false; }
@@ -102,6 +102,7 @@
       setting('How inputs open', 'way', [['A', 'A: in front'], ['B', 'B: behind']])) },
     { name: 'Appearance', icon: 'look', rows: [
       setting('Theme', 'theme', [['dark', 'Dark'], ['light', 'Light'], ['black', 'Pure black']]),
+      setting('Glass look', 'glass', ONOFF),
       setting('Clock', 'clock24', [[false, '12-hour'], [true, '24-hour']])] },
     { name: 'General', icon: 'general', rows: [
       setting('Open last device at start', 'autostart', ONOFF),
@@ -213,28 +214,31 @@
     add(c, 'div', 'handle').innerHTML = svg('i-move');
     var text = add(c, 'div', 'text'), view = document.createElement('div'), glow = document.createElement('img');
     add(text, 'span'); add(text, 'small', '', 'HDMI ' + d.port);
-    view.className = 'view ' + d.id; view.innerHTML = art(d.id, true); glow.src = 'art/' + d.id + '-glow.png';
+    view.className = 'view ' + d.id; view.innerHTML = art(d.id, true); glow.src = 'art/' + d.id + (state.glass ? '-glass.webp' : '-glow.png');
+    var fill = null;   // glass only: covers the video opening while there is no video
+    if (state.glass) { fill = document.createElement('img'); fill.src = 'art/' + d.id + '-fill.webp'; }
     clicks(c, function () { inSide = false; focus = d.port; render(); if (!arranging) open(); });
-    return { card: c, view: view, glow: glow };
+    return { card: c, view: view, glow: glow, fill: fill };
   }
   function drawCards(list) {
-    var key = JSON.stringify(list), used = {};
+    var key = state.glass + JSON.stringify(list), used = {};
     if (key === drawn) return;
     drawn = key; $('cards').className = list.length > 3 ? 'four' : '';
     (list.length ? list : [{ id: 'none', port: 0 }]).forEach(function (d) {
-      var k = d.port + d.id, t = made[k] || (made[k] = make(d));
+      var k = d.port + d.id + state.glass, t = made[k] || (made[k] = make(d));
       used[k] = true;
       t.card.querySelector('span').textContent = d.name;
       if (d.port) $('cards').appendChild(t.card);
-      $('stage').appendChild(t.view); $('glow').appendChild(t.glow);
+      $('stage').appendChild(t.view); $('glow').appendChild(t.glow); if (t.fill) $('plug').appendChild(t.fill);
     });
     Object.keys(made).forEach(function (k) {
-      if (!used[k]) { [made[k].card, made[k].view, made[k].glow].forEach(function (el) { el.remove(); }); delete made[k]; }
+      if (!used[k]) { [made[k].card, made[k].view, made[k].glow, made[k].fill].forEach(function (el) { if (el) el.remove(); }); delete made[k]; }
     });
   }
   function render() {
     var list = devices(), d = current(), p = PAGES[page], at = d ? list.findIndex(function (x) { return x.port === d.port; }) : 0;
     document.body.dataset.theme = state.theme;
+    document.body.classList.toggle('glass', state.glass);
     document.body.classList.toggle('rail', inSide);
     document.body.classList.toggle('sub', page !== 0 || !!picking || !!naming);
     document.body.classList.toggle('arranging', arranging && !naming);
@@ -246,7 +250,7 @@
     $('picker').hidden = !picking || !!naming; $('namer').hidden = !naming;
     $('tip').textContent = !arranging || naming ? '' : held ? 'Up or down to move it. Enter to drop it.' : 'Enter to pick up. Right to rename. Back when done.';
     drawCards(list);
-    ['stage', 'glow'].forEach(function (id) {
+    ['stage', 'glow', 'plug'].forEach(function (id) {
       [].forEach.call($(id).children, function (el, i) { el.classList.toggle('on', i === at); });
     });
     [].forEach.call($('cards').children, function (el, i) { 
@@ -390,7 +394,7 @@
   }
   function showLog() {
     TV.details().catch(function (e) { return 'Details unavailable: ' + e.name; }).then(function (text) {
-      $('log').textContent = 'Launcher 0.13.1   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
+      $('log').textContent = 'Launcher 0.14.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
         '\n\n' + TV.history.join('\n') + '\n\nPress any button to close.';
       $('log').hidden = false;
     });

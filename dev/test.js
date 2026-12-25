@@ -193,6 +193,14 @@ test('settings are saved', four, async t => {
   await t.press('left'); await t.row('General');
   const rows = (await t.look()).rows; assert.equal(rows['Open last device at start'], 'On'); assert.equal(rows['Home button opens launcher'], 'Off');
 });
+test('the glass look can be turned on, is saved, and still shows live video', withState({ preview: true }), async t => {
+  const images = () => t.run(() => ['glow', 'plug'].map(id => [].filter.call(document.querySelectorAll('#' + id + ' img.on'), e => e.naturalWidth).map(e => e.getAttribute('src'))));
+  assert.deepEqual(await images(), [['art/appletv-glow.png'], []]);
+  await t.row('Appearance', 'Glass look'); await t.page.reload(); await wait(300);
+  assert.deepEqual(await images(), [['art/appletv-glass.webp'], ['art/appletv-fill.webp']]);
+  await t.see({ status: 'Live' }); await wait(200); assert.equal(await t.run(() => getComputedStyle(document.getElementById('plug')).opacity), '0');
+  await t.row('Appearance', 'Glass look'); await wait(200); assert.deepEqual(await images(), [['art/appletv-glow.png'], []]);
+});
 test('the dim list can be cancelled or chosen', four, async t => {
   await t.row('General', 'Dim when idle'); await t.see({ list: '5 minutes' });
   await t.press('down', 'back'); await t.see({ list: null }); assert.equal((await t.look()).rows['Dim when idle'], '5 minutes');
@@ -268,6 +276,7 @@ const overflow = () => {
 for (const [name, steps] of [['home', []], ['sidebar', [t => t.press('left')]], ['inputs', [t => t.row('Inputs')]], ['appearance', [t => t.row('Appearance')]],
   ['general with sidebar', [t => t.row('General'), t => t.press('left')]], ['choice list', [t => t.row('General', 'Dim when idle')]], ['picker', [t => t.row('Inputs', 'HDMI 2')]],
   ['arranging', [t => t.row('General', 'Arrange and rename devices'), t => t.press('ok')]], ['naming', [t => t.row('General', 'Arrange and rename devices'), t => t.press('right')]],
+  ['glass home', [t => t.row('Appearance', 'Glass look'), t => t.press('left', 'back')]], ['glass settings', [t => t.row('Appearance', 'Glass look')]],
   ['diagnostics', [t => t.row('General', 'Diagnostics')]]]) {
   test('nothing sticks out: ' + name, withState({ names: { 4: 'WWWWWWWWWWWWWWWW' } }), async t => {
     for (const step of steps) await step(t);
@@ -309,7 +318,7 @@ test('files: every device type has artwork and colours', null, () => {
   const types = [...read('main.js').split('var TYPES')[1].split('];')[0].matchAll(/\['(\w+)', '/g)].map(m => m[1]);
   assert.ok(types.length >= 10);
   for (const id of types.concat('new')) {
-    for (const end of ['', '-big', '-glow']) assert.ok(fs.existsSync(path.join(root, 'art', id + end + '.png')), id + end + '.png');
+    for (const end of ['.png', '-big.png', '-glow.png', '-glass.webp', '-fill.webp']) assert.ok(fs.existsSync(path.join(root, 'art', id + end)), id + end);
     assert.match(read('style.css'), new RegExp('\\.' + id + '\\b[^{\\n]*\\{ --a:'), id + ' colours');
   }
 });

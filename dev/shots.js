@@ -7,6 +7,9 @@ const shots = [
   ['home', {}, []],
   ['switch', { last: 2 }, []],
   ['light', { theme: 'light', last: 3 }, []],
+  ['glass', { glass: true }, []],
+  ['glass-light', { glass: true, theme: 'light', last: 2 }, []],
+  ['glass-settings', { glass: true }, [['#menu li', 'Appearance']]],
   ['settings', {}, [['#menu li', 'General']]],
   ['devices', {}, [['#menu li', 'Inputs'], ['.row', 'HDMI 2']]],
   ['arrange', {}, [['#menu li', 'General'], ['.row', 'Arrange']]]

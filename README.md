@@ -10,6 +10,7 @@ Samsung's home screen is built around streaming apps and ads. If everything you 
 - **Live preview** of the selected device (optional).
 - **Home button support.** Press Home once to return to the launcher, or twice quickly for Samsung's screen.
 - **Phone shortcuts.** Open a device from iPhone Shortcuts, Siri, a Mac, or anything that can send a web request.
+- **Three themes**, plus an optional glass look.
 - **OLED care.** It dims when idle, and still elements shift slightly every minute.
 - **No accounts, no tracking, no internet use.** Plain HTML, CSS and JavaScript with no dependencies.
 
@@ -23,7 +24,8 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 |---|---|
 | ![Switch selected](docs/switch.png) Each device has its own artwork and colour | ![Light theme](docs/light.png) Light theme (there is also pure black) |
 | ![Choosing what is on an HDMI port](docs/devices.png) Choosing what is plugged in | ![Arranging devices](docs/arrange.png) Reordering and renaming |
-| ![General settings](docs/settings.png) Settings | |
+| ![Glass look](docs/glass.png) The optional glass look | ![Glass look in the light theme](docs/glass-light.png) Glass with the light theme |
+| ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
 These come from the PC simulation, so the font differs slightly from the TV's.
 
