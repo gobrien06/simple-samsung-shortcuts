@@ -5,3 +5,6 @@ dev/v*/
 *.p12
 *.pwd
 *.pri
+*.crt
+*.csr
+device-profile.xml
