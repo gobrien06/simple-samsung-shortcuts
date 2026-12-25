@@ -439,12 +439,16 @@
   document.addEventListener('keydown', timed);
   // Home button: apps cannot catch it, so when it hides the launcher, the launcher returns to the front.
   // A second press within HOME_AGAIN is left alone and opens Samsung's home screen.
-  var HOME_AGAIN = 5000, hiddenAt = -HOME_AGAIN, returning = false, leaving = false;
+  // The TV reloads the launcher when it returns, so the time of the last press is stored, not kept in memory.
+  var HOME_AGAIN = 3000, hiddenAt = 0;
+  try { hiddenAt = Number(localStorage.getItem('hiddenAt')) || 0; } catch (e) { /* second press just returns again */ }
+  var returning = false, leaving = false;
   document.addEventListener('visibilitychange', function () {
-    var now = performance.now(), d;
+    var now = Date.now(), d;
     if (document.hidden) {
       if (!state.home || leaving) return;
-      returning = now - hiddenAt > HOME_AGAIN; hiddenAt = now;
+      returning = Math.abs(now - hiddenAt) > HOME_AGAIN; hiddenAt = now;
+      try { localStorage.setItem('hiddenAt', now); } catch (e) { /* as above */ }
       if (returning) TV.comeBack();
       return;
     }
