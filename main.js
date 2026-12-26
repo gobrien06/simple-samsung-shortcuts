@@ -121,7 +121,7 @@
   var noticeTimer = null, autostart = null, previewTimer = null, idleTimer = null, dimmed = false, drawn = '';
 
   // The TV handles one change at a time: keep only the newest request and work towards it.
-  var wanted = null, busy = false;
+  var wanted = null, busy = false, openedAt = 0;   // openedAt: when a device was last opened full screen
   function limit(promise) {
     return Promise.race([promise, new Promise(function (ok, fail) {
       setTimeout(function () { fail(new Error('the TV did not respond')); }, TV_TIMEOUT);
@@ -129,6 +129,7 @@
   }
   function tv(port, full, name) {
     wanted = { port: port, full: full, name: name };
+    if (full) openedAt = Date.now();
     document.body.classList.toggle('under', !!full && state.way === 'B');   // clears the page so video behind it shows
     if (!busy) work();
   }
@@ -394,8 +395,8 @@
   }
   function showLog() {
     TV.details().catch(function (e) { return 'Details unavailable: ' + e.name; }).then(function (text) {
-      $('log').textContent = 'Launcher 0.14.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
-        '\n\n' + TV.history.join('\n') + '\n\nPress any button to close.';
+      $('log').textContent = 'Launcher 0.15.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
+        '\n\n' + TV.history.join('\n') + '\n\nLast times hidden:\n' + hides().join('\n') + '\n\nPress any button to close.';
       $('log').hidden = false;
     });
   }
@@ -472,26 +473,52 @@
   var HOME_AGAIN = 3000, hiddenAt = 0;
   try { hiddenAt = Number(localStorage.getItem('hiddenAt')) || 0; } catch (e) { /* second press just returns again */ }
   var returning = false, leaving = false;
+  // A device that wakes up can make the TV switch to its input by itself (HDMI-CEC, which Samsung calls Anynet+).
+  // That hides the launcher exactly like Home does, and returning would fight the device for the screen.
+  // It happens just after the TV starts or a device is opened, so the launcher stays away if hidden then.
+  var START_GRACE = 20000, OPEN_GRACE = 10000, RELOAD_TIME = 10000, ASLEEP = 10000;
+  var yielded = false, aliveAt = Date.now();
+  // A load caused by the launcher's own return is not a start.
+  var startedAt = Math.abs(aliveAt - hiddenAt) < RELOAD_TIME ? 0 : aliveAt;
+  // Standby can freeze the page without hiding it. A gap in this heartbeat means the TV has just woken.
+  function alive() { var now = Date.now(); if (now - aliveAt > ASLEEP) startedAt = now; aliveAt = now; }
+  // Kept across reloads for Diagnostics, because the launcher usually reloads when it returns.
+  function hides() { try { return JSON.parse(localStorage.getItem('hides')) || []; } catch (e) { return []; } }
+  function logHide(now, what) {
+    var ago = function (t) { return t ? Math.round((now - t) / 1000) + 's' : '-'; };
+    var line = new Date(now).toTimeString().slice(0, 8) + '  ' + what + '   since start ' + ago(startedAt) + ', since opening ' + ago(openedAt);
+    try { localStorage.setItem('hides', JSON.stringify(hides().concat(line).slice(-5))); } catch (e) { /* only for diagnostics */ }
+  }
   document.addEventListener('visibilitychange', function () {
     var now = Date.now(), d;
     if (document.hidden) {
       if (!state.home || leaving) return;
+      alive();
+      if (now - startedAt < START_GRACE || now - openedAt < OPEN_GRACE) {
+        logHide(now, 'stayed away');
+        yielded = true; returning = watching = false;
+        clearTimeout(autostart); autostart = null; clearPreview();
+        return;
+      }
       returning = Math.abs(now - hiddenAt) > HOME_AGAIN; hiddenAt = now;
       try { localStorage.setItem('hiddenAt', now); } catch (e) { /* as above */ }
+      logHide(now, returning ? 'came back' : 'second Home press');
       if (returning) TV.comeBack();
       return;
     }
     // Back within a moment means Home was pressed: show the launcher. Later means standby or another app:
     // the TV may have dropped the video window, so open the same device again.
     var home = returning && now - hiddenAt < HOME_AGAIN;
-    returning = false; seen = ''; wake();
+    var away = yielded;
+    returning = yielded = false; seen = ''; wake();
+    if (!home) startedAt = aliveAt = now;
     if (openAsked()) return;
-    if (home) { if (watching) tv(0); watching = false; checkPorts(); return go(0, false); }
+    if (home || away) { if (watching || away) tv(0); watching = false; checkPorts(); return go(0, false); }
     d = watching && devices().find(function (x) { return x.port === state.last; });
     if (d) tv(d.port, true, d.name); else { watching = false; checkPorts(); startPreview(); }
   });
   setInterval(tick, 5000); setInterval(checkPorts, PORT_CHECK); setInterval(drift, 60000);
-  setInterval(checkAsked, ASK_CHECK);
+  setInterval(checkAsked, ASK_CHECK); setInterval(alive, 1000);
   render(); wake(); checkPorts();
   if (openAsked()) { /* a phone shortcut chose the device */ }
   else if (state.autostart && typeName(state.slots[state.last])) {

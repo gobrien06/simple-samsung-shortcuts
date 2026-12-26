@@ -8,7 +8,7 @@ Samsung's home screen is built around streaming apps and ads. If everything you 
 
 - **One tile per device.** Names come from the TV's own input list. You can rename and reorder them.
 - **Live preview** of the selected device (optional).
-- **Home button support.** Press Home once to return to the launcher, or twice quickly for Samsung's screen.
+- **Home button support.** Press Home once to return to the launcher, or twice quickly for Samsung's screen. In the first 20 seconds after the TV starts, or 10 after opening a device, one press goes to Samsung's screen: a device waking up can switch the TV to its own input then, and the launcher stays out of its way.
 - **Phone shortcuts.** Open a device from iPhone Shortcuts, Siri, a Mac, or anything that can send a web request.
 - **Three themes**, plus an optional glass look.
 - **OLED care.** It dims when idle, and still elements shift slightly every minute.

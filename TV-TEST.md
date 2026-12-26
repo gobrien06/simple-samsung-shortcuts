@@ -28,6 +28,8 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Back returns to the launcher from every device
 - [ ] The Samsung remote can still control the Apple TV while it is open (if you use it that way)
 - [ ] Waking a console while the launcher is open does something sensible
+- [ ] With the TV off, wake the Apple TV with its own remote: its picture appears and stays, without the launcher returning
+      (if not, open General > Diagnostics and note "Last times hidden")
 - [ ] TV off and on again: what appears first? ____________
 
 ## 3. Launcher itself

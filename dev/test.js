@@ -18,6 +18,9 @@ function prepare(options) {
     else if (options.state) localStorage.setItem('launcher', JSON.stringify(options.state));
     Object.keys(options.store || {}).forEach(k => localStorage.setItem(k, JSON.stringify(options.store[k])));
   }
+  // Lets a test move the clock forward. Kept across reloads, like a real clock.
+  const realNow = Date.now; Date.now = () => realNow() + Number(localStorage.getItem('skip') || 0);
+  window.skipTime = ms => localStorage.setItem('skip', Number(localStorage.getItem('skip') || 0) + ms);
   let hidden = false, ours = false;
   Object.defineProperty(document, 'hidden', { get: () => hidden });
   document.addEventListener('visibilitychange', e => { if (!ours) e.stopImmediatePropagation(); }, true);
@@ -81,6 +84,8 @@ function helpers(page) {
     },
     ask: (port, age = 0) => page.run((p, a) => { TV.ask = { port: p, time: Date.now() - a }; }, port, age),
     hide: value => page.run(v => setHidden(v), value),
+    // Long enough for a hide to count as the Home button. Small steps, because a big jump looks like standby.
+    settle: async () => { for (let i = 0; i < 3; i++) { await page.run(() => skipTime(8000)); await wait(1100); } },
     saved: () => page.run(() => JSON.parse(localStorage.getItem('launcher'))),
     plug: (plugged, names) => page.run((p, n) => { TV.plugged = p; TV.names = n; setHidden(false); }, plugged, names)
   };
@@ -158,15 +163,32 @@ test('a phone request arriving while hidden opens the device', four, async t => 
 
 // Home button
 test('Home returns to the launcher and closes the device', four, async t => {
-  await t.press('ok'); await t.see({ video: 'HDMI 4 full' });
+  await t.press('ok'); await t.see({ video: 'HDMI 4 full' }); await t.settle();
   await t.hide(true); await t.see({ returns: 1 }); await t.hide(false); await t.see({ video: 'none', screen: 'home' });
 });
 test('a second quick Home press is left alone, even after a reload', four, async t => {
-  await t.hide(true); await t.see({ returns: 1 });
+  await t.settle(); await t.hide(true); await t.see({ returns: 1 });
   await t.page.reload(); await t.hide(true); await t.stays({ returns: 0 }, 300);
 });
 test('a later Home press returns again', four, async t => {
-  await t.hide(true); await t.hide(false); await wait(3200); await t.hide(true); await t.see({ returns: 2 });
+  await t.settle(); await t.hide(true); await t.hide(false); await wait(3200); await t.hide(true); await t.see({ returns: 2 });
+});
+test('Home still works soon after the launcher returned and reloaded', four, async t => {
+  await t.settle(); await t.hide(true); await t.see({ returns: 1 });
+  await t.page.reload(); await wait(3200); await t.hide(true); await t.see({ returns: 1 });   // the count starts again after a reload
+});
+test('a device that takes the screen as the TV starts keeps it', withState({ autostart: true, preview: true }), async t => {
+  await t.hide(true); await t.stays({ returns: 0, video: 'none' }, 2000);
+  await t.hide(false); await t.see({ screen: 'home', video: 'HDMI 4 preview' });
+});
+test('a device that takes the screen after being opened keeps it', four, async t => {
+  await t.settle(); await t.press('ok'); await t.see({ video: 'HDMI 4 full' });
+  await t.hide(true); await t.stays({ returns: 0 }, 300);
+  await t.hide(false); await t.see({ video: 'none', screen: 'home' });
+});
+test('a device that wakes the TV from standby keeps the screen', four, async t => {
+  await t.settle(); await t.run(() => skipTime(3600000));   // frozen for an hour without being hidden
+  await t.hide(true); await t.stays({ returns: 0 }, 300);
 });
 test('Home is left alone when the setting is off', withState({ home: false }), async t => {
   await t.hide(true); await t.stays({ returns: 0 }, 300);
@@ -310,7 +332,7 @@ test('on the TV: reads the port a helper asks for', onTv, async t => {
   assert.equal(await t.run(() => tvLog.pop()), 'source 2');
 });
 test('on the TV: Home reopens this app', onTv, async t => {
-  await t.hide(true); assert.deepEqual(await t.run(() => tvLog), ['launch MinLaunch1.Launcher']);
+  await t.settle(); await t.hide(true); assert.deepEqual(await t.run(() => tvLog), ['launch MinLaunch1.Launcher']);
 });
 
 // Files, without a browser
