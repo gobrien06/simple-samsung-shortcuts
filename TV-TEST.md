@@ -37,6 +37,7 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Seconds until the preview appears: ____ (over 3: turn it off)
 - [ ] Moving between tiles feels immediate
 - [ ] Text is readable from the sofa
+- [ ] Inputs > See every port live: each port's picture and status match what is really plugged in
 - [ ] A sleeping console keeps its tile and shows No signal
 - [ ] Unplugging and replugging a device is noticed within about 10 seconds
 - [ ] Screen dims after 5 minutes, and one press wakes it

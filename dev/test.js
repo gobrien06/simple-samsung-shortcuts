@@ -50,10 +50,10 @@ function prepare(options) {
 // What a person would see.
 function look() {
   const $ = id => document.getElementById(id), texts = s => [...document.querySelectorAll(s)].map(e => e.textContent), box = $('mock');
-  const main = ['home', 'page', 'picker', 'namer'].find(id => !$(id).hidden), on = document.querySelector('.card.on .text span');
+  const main = ['home', 'page', 'picker', 'finder', 'namer'].find(id => !$(id).hidden), on = document.querySelector('#cards .card.on .text span');
   return {
     video: box.hidden ? 'none' : box.textContent.replace('Simulated ', '') + ' ' + box.className, screen: main === 'page' ? $('title').textContent : main,
-    cards: texts('.card .text span'), focus: on && on.textContent, message: $('message').textContent, status: $('status').textContent,
+    cards: texts('#cards .card .text span'), focus: on && on.textContent, ports: texts('#ports .state'), port: texts('#ports .card.on .text span')[0], message: $('message').textContent, status: $('status').textContent,
     rows: Object.fromEntries([...document.querySelectorAll('.row')].map(r => [r.firstChild.textContent, r.lastChild.textContent])),
     list: $('list').hidden ? null : texts('#list li.on')[0], dimmed: $('dim').className === 'on', theme: document.body.dataset.theme,
     clock: $('clock').textContent, returns: window.TV.returns, exited: !!window.TV.exited
@@ -201,6 +201,32 @@ test('Exit leaves without coming back', four, async t => {
   await t.row('General', 'Exit to Samsung home'); await t.hide(true); await t.see({ exited: true, returns: 0 });
 });
 
+// Every port
+const finder = t => t.row('Inputs', 'See every port live');
+test('every port is checked in turn and gets a status', four, async t => {
+  await t.run(() => { TV.dark = [2, 4]; }); await finder(t);
+  await t.see({ screen: 'finder', video: 'HDMI 1 preview', port: 'HDMI 1' });
+  await t.see({ port: 'HDMI 4', ports: ['Has a picture', 'Connected, no picture', 'Has a picture', 'Nothing detected'] }, 25000);
+  await t.run(() => { TV.dark = []; }); await t.see({ ports: ['Has a picture', 'Connected, no picture', 'Has a picture', 'Live now'] });
+});
+test('a port can be looked at, opened and set up from the list of ports', four, async t => {
+  await finder(t); await t.press('down', 'down'); await t.see({ port: 'HDMI 3', video: 'HDMI 3 preview' });
+  await t.stays({ port: 'HDMI 3' }, 3000);   // a button press ends the automatic round
+  await t.press('ok'); await t.see({ video: 'HDMI 3 full' });
+  await t.press('back'); await t.see({ video: 'HDMI 3 preview', screen: 'finder' });
+  await t.press('right'); await t.see({ screen: 'picker', video: 'none' });
+  await t.press('left', 'ok'); await t.see({ screen: 'finder', video: 'HDMI 3 preview' }); assert.equal((await t.saved()).slots[3], 'switch');
+  await t.press('back'); await t.see({ screen: 'Inputs', video: 'none' }); await t.stays({ video: 'none' });
+});
+test('the list of ports moves to a device that wakes up', four, async t => {
+  await finder(t); await t.press('down'); await t.see({ port: 'HDMI 2' });
+  await t.run(() => { TV.plugged = [1, 2, 3, 4]; }); await t.see({ port: 'HDMI 4', video: 'HDMI 4 preview' }, 5000);
+});
+test('the list of ports survives a TV error', four, async t => {
+  await t.run(() => { TV.fail = true; }); await finder(t);
+  await t.see({ ports: Array(4).fill('Could not open') }, 12000);
+});
+
 // Settings
 test('the sidebar and settings work with the remote', four, async t => {
   await t.press('left', 'down', 'down'); await t.see({ screen: 'Appearance' });
@@ -299,6 +325,7 @@ for (const [name, steps] of [['home', []], ['sidebar', [t => t.press('left')]], 
   ['general with sidebar', [t => t.row('General'), t => t.press('left')]], ['choice list', [t => t.row('General', 'Dim when idle')]], ['picker', [t => t.row('Inputs', 'HDMI 2')]],
   ['arranging', [t => t.row('General', 'Arrange and rename devices'), t => t.press('ok')]], ['naming', [t => t.row('General', 'Arrange and rename devices'), t => t.press('right')]],
   ['glass home', [t => t.row('Appearance', 'Glass look'), t => t.press('left', 'back')]], ['glass settings', [t => t.row('Appearance', 'Glass look')]],
+  ['every port', [finder]],
   ['diagnostics', [t => t.row('General', 'Diagnostics')]]]) {
   test('nothing sticks out: ' + name, withState({ names: { 4: 'WWWWWWWWWWWWWWWW' } }), async t => {
     for (const step of steps) await step(t);

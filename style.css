@@ -68,7 +68,7 @@ main > * { pointer-events: auto; }
 .card.on::before { opacity: 1; }
 
 /* Burn-in protection: main.js changes --dx and --dy every minute. */
-#clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #stage img { transform: translate(var(--dx), var(--dy)); }
+#clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #finder > h1, #keys, #look, #ports, #stage img { transform: translate(var(--dx), var(--dy)); }
 /* Keep these smaller than the screen, with room to move: if anything sticks out, the TV can zoom out and show a white border. */
 #page { width: 1300px; height: 1060px; }
 #picker { width: 1400px; height: 1060px; }
@@ -130,6 +130,22 @@ main { animation: appear .18s ease-out; }
 .card.held { transform: translateX(20px); }
 .card.held .handle { background: #fff; color: #121418; }
 .card { transition: transform .16s ease-out; }
+
+/* Every port with its status. The video uses the same opening as the home screen. */
+#finder h1 { position: absolute; left: 180px; top: 72px; font-size: 40px; font-weight: 500; line-height: 1.2; }
+#keys { position: absolute; left: 180px; top: 132px; font-size: 24px; }
+#look { position: absolute; left: 276px; top: 460px; width: 952px; text-align: center; }
+#look b { display: block; margin-bottom: 12px; font-size: 36px; font-weight: 500; }
+.live #look { display: none; }
+#ports { position: absolute; left: 1368px; top: 200px; }
+#ports .card { height: 144px; }
+#ports .art { width: 144px; height: 144px; }
+#ports .card::before { width: 152px; height: 152px; border-radius: 24px; }
+#ports .text { width: 270px; }
+#ports .text small { margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ports .state::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 6px; background: #7d838c; }
+#ports .state.live::before { background: #35b56a; }
+#ports .state.none::before { background: #d99a2b; }
 
 /* Choice list beside the setting it belongs to. */
 #list { position: absolute; left: 1160px; top: 200px; width: 300px; padding: 8px; border-radius: 24px; list-style: none; background: var(--panel); border: 1px solid var(--edge); animation: appear .14s ease-out; }

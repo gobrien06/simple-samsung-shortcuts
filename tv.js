@@ -101,15 +101,18 @@ var TV = (function () {
     details: function () { return later(function () { return 'Simulated. Connected: ' + TV.plugged.join(', '); }); },
     fail: false,   // set true in the console to test an input error
     exited: false,
+    dark: [],   // ports that send no picture
+    showing: 0,
     awake: true,   // set false to simulate a device that sends no picture
     names: { 1: 'Apple TV' },   // what the TV calls each device
     plugged: [1, 2, 3],   // change in the console to simulate plugging devices in
     connected: function () { return later(function () { return TV.plugged.slice().sort().map(function (n) { return { port: n, name: TV.names[n] || '' }; }); }); },
-    signal: function () { return TV.awake; },
+    signal: function () { return TV.awake && TV.dark.indexOf(TV.showing) < 0; },
     show: function (port, rect, method) {
       return later(function () {
         note('HDMI' + port + (rect ? ' preview' : ' full screen, way ' + method));
         if (TV.fail) throw new Error('simulated failure');
+        TV.showing = port;
         box.textContent = 'Simulated HDMI ' + port;
         box.className = rect ? 'preview' : 'full';
         box.style.left = rect ? rect[0] + 'px' : ''; box.style.top = rect ? rect[1] + 'px' : '';

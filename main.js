@@ -7,7 +7,7 @@
   ];
   var PORTS = [1, 2, 3, 4], PICKER_COLUMNS = 5;
   var STAGE = [176, 200, 1152, 648];   // where #stage sits on screen
-  var PREVIEW_DELAY = 700, AUTOSTART_DELAY = 1500, TV_TIMEOUT = 8000, PORT_CHECK = 10000, NOTICE_TIME = 4000, SIGNAL_WAIT = 8, ASK_AGE = 10000, ASK_CHECK = 500;
+  var PREVIEW_DELAY = 700, AUTOSTART_DELAY = 1500, TV_TIMEOUT = 8000, PORT_CHECK = 10000, NOTICE_TIME = 4000, FIND_WAIT = 10, FIND_PAUSE = 1500, SIGNAL_WAIT = 8, ASK_AGE = 10000, ASK_CHECK = 500;
   var $ = function (id) { return document.getElementById(id); };
   function typeName(id) { return (TYPES.find(function (t) { return t[0] === id; }) || ['', ''])[1]; }
 
@@ -92,13 +92,13 @@
   var ONOFF = [[true, 'On'], [false, 'Off']];
   var PAGES = [
     { name: 'Home', icon: 'home' },
-    { name: 'Inputs', icon: 'inputs', rows: PORTS.map(function (n) {
+    { name: 'Inputs', icon: 'inputs', rows: [{ label: 'See every port live', text: function () { return ''; }, act: find }].concat(PORTS.map(function (n) {
       return {
         label: 'HDMI ' + n,
         text: function () { return isNew(n) ? 'New device' : state.names[n] || typeName(state.slots[n]) || (state.slots[n] === 'hidden' ? 'Hidden' : 'Empty'); },
         act: function () { pick(n); }
       };
-    }).concat(setting('Live preview', 'preview', ONOFF),
+    }), setting('Live preview', 'preview', ONOFF),
       setting('How inputs open', 'way', [['A', 'A: in front'], ['B', 'B: behind']])) },
     { name: 'Appearance', icon: 'look', rows: [
       setting('Theme', 'theme', [['dark', 'Dark'], ['light', 'Light'], ['black', 'Pure black']]),
@@ -118,6 +118,8 @@
   var page = 0, inSide = false, focus = state.last, row = 0, watching = false;
   var picking = 0, choice = 0;   // picking: the port being set up, or 0
   var arranging = false, held = false, naming = 0, menu = null;   // menu: the open choice list {key, choices, at}
+  // The port finder. looking: the port on screen. unseen: ports still to check. found: port -> 'live', 'none' or 'error'.
+  var finding = false, looking = 0, unseen = [], found = {}, findTimer = null;
   var noticeTimer = null, autostart = null, previewTimer = null, idleTimer = null, dimmed = false, drawn = '';
 
   // The TV handles one change at a time: keep only the newest request and work towards it.
@@ -127,8 +129,8 @@
       setTimeout(function () { fail(new Error('the TV did not respond')); }, TV_TIMEOUT);
     })]);
   }
-  function tv(port, full, name) {
-    wanted = { port: port, full: full, name: name };
+  function tv(port, full, name, find) {
+    wanted = { port: port, full: full, name: name, find: find };
     if (full) openedAt = Date.now();
     document.body.classList.toggle('under', !!full && state.way === 'B');   // clears the page so video behind it shows
     if (!busy) work();
@@ -138,10 +140,12 @@
     limit(job.port ? TV.show(job.port, job.full ? null : STAGE, state.way) : TV.hide()).then(function () {
       if (job !== wanted) return;
       if (job.full) { state.last = job.port; save(); say(''); awaitPicture(job, SIGNAL_WAIT); }
+      else if (job.find) watchPort(job, 0);
       else if (job.port) showLive(job, 8);
     }, function (e) {
       if (job !== wanted) return;
       if (job.full) { watching = false; document.body.classList.remove('under'); notice('Could not open ' + job.name + ': ' + (e.message || e.name)); }
+      else if (job.find) result(job.port, 'error');
       else if (job.port) $('status').textContent = 'Preview unavailable';
     }).then(function () { busy = false; if (job !== wanted) work(); });
   }
@@ -161,27 +165,71 @@
     }, 1000);
   }
   function clearPreview() {
-    clearTimeout(previewTimer); $('status').textContent = ''; document.body.classList.remove('live');
+    clearTimeout(previewTimer); clearTimeout(findTimer); $('status').textContent = ''; document.body.classList.remove('live');
   }
   function stopPreview() {
     clearPreview();
     if (wanted && wanted.port) tv(0);
   }
   function startPreview() {
+    if (finding) { if (!picking && !naming && !dimmed && !watching) check(looking); return; }
     stopPreview();
     var d = current();
     if (!d || page !== 0 || picking || arranging || naming || dimmed || !state.preview || watching || autostart) return;
     previewTimer = setTimeout(function () { tv(d.port, false); }, PREVIEW_DELAY);
   }
 
+  // The finder looks at each port once, because the TV can only show one input at a time.
+  // After that it stays on one port and keeps its status up to date.
+  function find() { finding = true; found = {}; unseen = PORTS.slice(1); check(PORTS[0]); checkPorts(); }
+  function check(port) { looking = port; delete found[port]; clearPreview(); tv(port, false, '', true); render(); }
+  function watchPort(job, misses) {
+    setTimeout(function () {
+      if (job !== wanted) return;
+      misses = TV.signal() ? 0 : misses + 1;
+      if (!misses) result(job.port, 'live'); else if (misses >= FIND_WAIT) result(job.port, 'none');
+      watchPort(job, misses);
+    }, 500);
+  }
+  function result(port, what) {
+    if (found[port] === what) return;
+    found[port] = what; document.body.classList.toggle('live', what === 'live'); render();
+    clearTimeout(findTimer);
+    if (unseen.length) findTimer = setTimeout(function () { check(unseen.shift()); }, FIND_PAUSE);
+  }
+  function portState(n) {   // [css class, text]
+    var here = n === looking, plugged = connected.indexOf(n) >= 0;
+    if (found[n] === 'live') return ['live', here ? 'Live now' : 'Has a picture'];
+    if (found[n] === 'error') return ['none', 'Could not open'];
+    if (here && !found[n]) return ['', 'Checking\u2026'];
+    if (plugged) return ['none', found[n] ? 'Connected, no picture' : 'Connected'];
+    return ['', found[n] ? 'Nothing detected' : 'Not checked yet'];
+  }
+  function drawPorts() {
+    PORTS.forEach(function (n, i) {
+      var el = $('ports').children[i], id = typeName(state.slots[n]) ? state.slots[n] : isNew(n) ? 'new' : 'none', s = portState(n), lines = el.querySelectorAll('small');
+      var img = el.querySelector('img'), src = 'art/' + id + '.png';
+      if (img.getAttribute('src') !== src) img.src = src;
+      el.classList.toggle('on', n === looking);
+      lines[0].textContent = typeName(state.slots[n]) ? 'Set as ' + (state.names[n] || typeName(state.slots[n])) : state.slots[n] === 'hidden' ? 'Hidden' : 'Not set up';
+      lines[1].textContent = tvNames[n] ? 'TV says ' + tvNames[n] : '';
+      lines[2].textContent = s[1]; lines[2].className = 'state ' + s[0];
+    });
+    $('look').children[0].textContent = !found[looking] ? 'Checking HDMI ' + looking + '\u2026' : found[looking] === 'error' ? 'The TV could not open HDMI ' + looking : 'No picture on HDMI ' + looking;
+    $('look').children[1].textContent = found[looking] === 'none' ? 'A sleeping device sends no picture. Wake it, and it shows up here.' : '';
+  }
+
   // Notice devices being plugged in or removed while the launcher is on screen.
   function checkPorts() {
     if (watching || dimmed) return;
-    TV.connected().then(function (found) {
-      var list = found.map(function (p) { return p.port; }), key = JSON.stringify(found);
+    TV.connected().then(function (now) {
+      var list = now.map(function (p) { return p.port; }), key = JSON.stringify(now);
       if (key === seen) return;
       seen = key;
-      var before = current(); connected = list; learn(found); render();
+      var added = list.filter(function (n) { return connected.indexOf(n) < 0; });
+      var before = current(); connected = list; learn(now); render();
+      // A device that wakes up or is plugged in while every port is shown is probably the one being looked for.
+      if (finding) { if (added.length && !unseen.length && !picking && !naming && !watching && added.indexOf(looking) < 0) check(added[0]); return; }
       var after = current();
       var woke = after && $('status').textContent === 'No signal' && list.indexOf(after.port) >= 0;
       if (page === 0 && !picking && (woke || (before && before.port) !== (after && after.port))) startPreview();
@@ -206,6 +254,13 @@
   TYPES.forEach(function (t, i) {
     var c = add($('choices'), 'div', 'choice'); add(c, 'div', 'art ' + t[0]).innerHTML = art(t[0]); add(c, 'span', '', t[1]);
     clicks(c, function () { choice = i; assign(); });
+  });
+
+  PORTS.forEach(function (n) {
+    var c = add($('ports'), 'div', 'card'), text;
+    add(c, 'div', 'art').innerHTML = art('none'); text = add(c, 'div', 'text');
+    add(text, 'span', '', 'HDMI ' + n); add(text, 'small'); add(text, 'small'); add(text, 'small');
+    clicks(c, function () { unseen = []; if (n === looking) openPort(); else check(n); });
   });
 
   // Tiles, pictures and glows are kept and moved around, so the TV never has to load an image twice.
@@ -247,7 +302,8 @@
     [].forEach.call($('menu').children, function (li, i) {
       li.className = i === page ? (inSide ? 'on' : 'current') : '';
     });
-    $('home').hidden = page !== 0 || !!picking || !!naming; $('page').hidden = page === 0 || !!picking || !!naming;
+    $('home').hidden = page !== 0 || !!picking || !!naming; $('page').hidden = page === 0 || finding || !!picking || !!naming;
+    $('finder').hidden = !finding || !!picking || !!naming; if (finding) drawPorts();
     $('picker').hidden = !picking || !!naming; $('namer').hidden = !naming;
     $('tip').textContent = !arranging || naming ? '' : held ? 'Up or down to move it. Enter to drop it.' : 'Enter to pick up. Right to rename. Back when done.';
     drawCards(list);
@@ -323,13 +379,17 @@
     if (keep) { if (text) state.names[naming] = text; else delete state.names[naming]; save(); }
     naming = 0; $('name').blur(); render(); startPreview();
   }
-  function go(to, side) { arranging = held = false; page = to; inSide = side; row = 0; picking = 0; say(''); render(); startPreview(); }
+  function go(to, side) { arranging = held = finding = false; unseen = []; page = to; inSide = side; row = 0; picking = 0; say(''); render(); startPreview(); }
   function open() {
     var d = current();
     if (!d) return;
     if (d.id === 'new') return pick(d.port);
     clearPreview();
     watching = true; say(''); tv(d.port, true, d.name);
+  }
+  function openPort() {
+    clearPreview(); focus = looking;
+    watching = true; say(''); tv(looking, true, 'HDMI ' + looking);
   }
   // A phone shortcut starts a helper app, which asks for an HDMI port. The TV may load the launcher twice
   // while that happens, so the request is kept for a few seconds. Returns true if a device was opened.
@@ -395,7 +455,7 @@
   }
   function showLog() {
     TV.details().catch(function (e) { return 'Details unavailable: ' + e.name; }).then(function (text) {
-      $('log').textContent = 'Launcher 0.15.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
+      $('log').textContent = 'Launcher 0.16.0   ' + navigator.userAgent + '\n\n' + text + '\n\nButton presses, ms (wait+code+draw): ' + presses.join('  ') +
         '\n\n' + TV.history.join('\n') + '\n\nLast times hidden:\n' + hides().join('\n') + '\n\nPress any button to close.';
       $('log').hidden = false;
     });
@@ -442,6 +502,15 @@
       var sameRow = Math.floor(next / PICKER_COLUMNS) === Math.floor(choice / PICKER_COLUMNS);
       if (next >= 0 && next < TYPES.length && (up || down || sameRow)) choice = next;
       return render();
+    }
+    if (finding) {   // any button ends the automatic round
+      unseen = []; clearTimeout(findTimer);
+      if (ok) return openPort();
+      if (right) return pick(looking);
+      if (back || left) return go(1, false);
+      var to = PORTS[PORTS.indexOf(looking) + (up ? -1 : 1)];
+      if (to) check(to);
+      return;
     }
     if (inSide) {
       if (back) return go(0, false);
@@ -519,6 +588,7 @@
   });
   setInterval(tick, 5000); setInterval(checkPorts, PORT_CHECK); setInterval(drift, 60000);
   setInterval(checkAsked, ASK_CHECK); setInterval(alive, 1000);
+  setInterval(function () { if (finding) checkPorts(); }, 2000);
   render(); wake(); checkPorts();
   if (openAsked()) { /* a phone shortcut chose the device */ }
   else if (state.autostart && typeName(state.slots[state.last])) {
