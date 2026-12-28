@@ -1,4 +1,5 @@
 // TV access. Uses Samsung's documented APIs on the TV, and a simulation in a PC browser.
+// A port is a number for HDMI, or the TV's own type and number for anything else, such as 'TV1' or 'AV1'.
 // show(port, rect, method): rect is [x, y, width, height] in pixels, or null for full screen.
 // method (full screen only): A video in front, B video behind a cleared page.
 var TV = (function () {
@@ -6,6 +7,7 @@ var TV = (function () {
   var history = [];   // recent TV requests and answers, shown under General > Diagnostics
   function note(text) { history.push((performance.now() / 1000).toFixed(1) + 's  ' + text); if (history.length > 14) history.shift(); }
   function brief(s) { return s ? s.type + s.number + (s.signal === undefined ? '' : ' signal=' + s.signal) : 'none'; }
+  function title(port) { return typeof port === 'number' ? 'HDMI' + port : port; }
   if (window.tizen && tizen.tvwindow) {
     var app = tizen.application.getCurrentApplication();   // kept: looking it up takes the TV over 20 ms
     return {
@@ -24,14 +26,14 @@ var TV = (function () {
       },
       show: function (port, rect, method) {
         return new Promise(function (ok, reject) {
-          var fail = function (e) { note('HDMI' + port + ' failed: ' + e.name + ' ' + e.message); reject(e); };
-          note('HDMI' + port + (rect ? ' preview' : ' full screen, way ' + method) + ' requested');
+          var fail = function (e) { note(title(port) + ' failed: ' + e.name + ' ' + e.message); reject(e); };
+          note(title(port) + (rect ? ' preview' : ' full screen, way ' + method) + ' requested');
           tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) {
             // A sleeping console may be listed as disconnected, so look in both lists.
             var source = v.connected.concat(v.disconnected).find(function (s) {
-              return s.type === 'HDMI' && s.number === port;
+              return s.type + s.number === title(port);
             });
-            if (!source) return fail(new Error('HDMI ' + port + ' not found'));
+            if (!source) return fail(new Error(title(port) + ' not found'));
             var area = (rect || [0, 0, 1920, 1080]).map(function (n) { return n + 'px'; });
             var layer = rect || method === 'B' ? 'BEHIND' : 'FRONT', signal;
             function setSource(next) {
@@ -64,6 +66,15 @@ var TV = (function () {
             ok(v.connected.filter(function (s) { return s.type === 'HDMI'; }).map(function (s) {
               return { port: s.number, name: s.editName || '' };
             }).sort(function (a, b) { return a.port - b.port; }));
+          }, fail);
+        });
+      },
+      others: function () {   // inputs that are not HDMI: [{port, type, number, name, connected}]. MEDIA is the TV's own player, not a port.
+        return new Promise(function (ok, fail) {
+          tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) {
+            ok(v.connected.concat(v.disconnected).filter(function (s) { return s.type !== 'HDMI' && s.type !== 'MEDIA'; }).map(function (s) {
+              return { port: s.type + s.number, type: s.type, number: s.number, name: s.editName || '', connected: v.connected.indexOf(s) >= 0 };
+            }).sort(function (a, b) { return a.port < b.port ? -1 : 1; }));
           }, fail);
         });
       },
@@ -107,17 +118,19 @@ var TV = (function () {
     names: { 1: 'Apple TV' },   // what the TV calls each device
     plugged: [1, 2, 3],   // change in the console to simulate plugging devices in
     connected: function () { return later(function () { return TV.plugged.slice().sort().map(function (n) { return { port: n, name: TV.names[n] || '' }; }); }); },
+    extra: [],   // other inputs, such as { port: 'TV1', type: 'TV', number: 1, name: '', connected: true }
+    others: function () { return later(function () { return TV.extra.slice(); }); },
     signal: function () { return TV.awake && TV.dark.indexOf(TV.showing) < 0; },
     show: function (port, rect, method) {
       return later(function () {
-        note('HDMI' + port + (rect ? ' preview' : ' full screen, way ' + method));
+        note(title(port) + (rect ? ' preview' : ' full screen, way ' + method));
         if (TV.fail) throw new Error('simulated failure');
         TV.showing = port;
-        box.textContent = 'Simulated HDMI ' + port;
+        box.textContent = 'Simulated ' + (typeof port === 'number' ? 'HDMI ' : '') + port;
         box.className = rect ? 'preview' : 'full';
         box.style.left = rect ? rect[0] + 'px' : ''; box.style.top = rect ? rect[1] + 'px' : '';
         box.hidden = false;
-        return { signal: TV.plugged.indexOf(port) >= 0 };
+        return { signal: typeof port !== 'number' || TV.plugged.indexOf(port) >= 0 };
       });
     },
     hide: function () { return later(function () { box.hidden = true; }); },

@@ -143,6 +143,11 @@ main { animation: appear .18s ease-out; }
 #ports .card::before { width: 152px; height: 152px; border-radius: 24px; }
 #ports .text { width: 270px; }
 #ports .text small { margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* More than four ports: smaller tiles, and main.js shows six at a time. */
+#ports.many .card { height: 120px; margin-bottom: 12px; }
+#ports.many .art { width: 120px; height: 120px; }
+#ports.many .card::before { width: 128px; height: 128px; }
+#ports.many .text { width: 294px; line-height: 1.2; }
 #ports .state::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 6px; background: #7d838c; }
 #ports .state.live::before { background: #35b56a; }
 #ports .state.none::before { background: #d99a2b; }

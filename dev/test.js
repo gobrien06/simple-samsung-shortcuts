@@ -222,6 +222,23 @@ test('the list of ports moves to a device that wakes up', four, async t => {
   await finder(t); await t.press('down'); await t.see({ port: 'HDMI 2' });
   await t.run(() => { TV.plugged = [1, 2, 3, 4]; }); await t.see({ port: 'HDMI 4', video: 'HDMI 4 preview' }, 5000);
 });
+const EXTRA = [{ port: 'AV1', type: 'AV', number: 1, name: 'WWWWWWWWWWWWWWWW', connected: false }, { port: 'COMP1', type: 'COMP', number: 1, name: '', connected: false }, { port: 'TV1', type: 'TV', number: 1, name: '', connected: true }];
+const extras = async t => { await t.run(e => { TV.extra = e; }, EXTRA); await finder(t); await wait(400); };
+test('ports that are not HDMI are checked, and can be opened but not set up', withState({ last: 2 }), async t => {
+  await t.run(e => { TV.extra = e; TV.dark = ['AV1']; }, EXTRA.slice(0, 1).concat(EXTRA[2])); await finder(t);
+  await t.see({ port: 'TV', video: 'TV1 preview', ports: ['Has a picture', 'Has a picture', 'Has a picture', 'Has a picture', 'Nothing detected', 'Live now'] }, 28000);
+  await t.press('right'); await t.stays({ screen: 'finder', port: 'TV' }, 300);
+  await t.press('ok'); await t.see({ video: 'TV1 full' });
+  await t.run(() => TV.hide()); await t.see({ video: 'none' }); await t.hide(false); await t.see({ video: 'TV1 full' });   // after standby
+  await t.press('back'); await t.see({ screen: 'finder', port: 'TV' }); assert.equal((await t.saved()).last, 2);
+  await t.press('back'); await t.see({ screen: 'Inputs' });
+});
+test('the list of ports scrolls when there are more than six', four, async t => {
+  await extras(t); const shown = () => t.run(() => [...document.querySelectorAll('#ports .card')].filter(e => !e.hidden).map(e => e.querySelector('span').textContent));
+  assert.deepEqual(await shown(), ['HDMI 1', 'HDMI 2', 'HDMI 3', 'HDMI 4', 'AV', 'Component']);
+  await t.press(...Array(6).fill('down')); await t.see({ port: 'TV' });
+  assert.deepEqual(await shown(), ['HDMI 2', 'HDMI 3', 'HDMI 4', 'AV', 'Component', 'TV']);
+});
 test('the list of ports survives a TV error', four, async t => {
   await t.run(() => { TV.fail = true; }); await finder(t);
   await t.see({ ports: Array(4).fill('Could not open') }, 12000);
@@ -325,7 +342,7 @@ for (const [name, steps] of [['home', []], ['sidebar', [t => t.press('left')]], 
   ['general with sidebar', [t => t.row('General'), t => t.press('left')]], ['choice list', [t => t.row('General', 'Dim when idle')]], ['picker', [t => t.row('Inputs', 'HDMI 2')]],
   ['arranging', [t => t.row('General', 'Arrange and rename devices'), t => t.press('ok')]], ['naming', [t => t.row('General', 'Arrange and rename devices'), t => t.press('right')]],
   ['glass home', [t => t.row('Appearance', 'Glass look'), t => t.press('left', 'back')]], ['glass settings', [t => t.row('Appearance', 'Glass look')]],
-  ['every port', [finder]],
+  ['every port', [finder]], ['every port, with others', [extras]],
   ['diagnostics', [t => t.row('General', 'Diagnostics')]]]) {
   test('nothing sticks out: ' + name, withState({ names: { 4: 'WWWWWWWWWWWWWWWW' } }), async t => {
     for (const step of steps) await step(t);
@@ -350,6 +367,10 @@ test('on the TV: shows the video window before choosing the input', onTv, async 
 });
 test('on the TV: a sleeping device can still be opened', onTv, async t => {
   await t.press('down', 'down', 'ok'); await wait(300); assert.equal(await t.run(() => tvLog.pop()), 'source 3');
+});
+test('on the TV: finds and opens the antenna', onTv, async t => {
+  await finder(t); await wait(300); await t.press('down', 'down', 'down', 'down'); await t.see({ port: 'TV', ports: ['Connected', 'Connected', 'Connected', 'Connected', 'Live now'].map((s, i) => [0, 2].includes(i) ? 'Not checked yet' : s) });
+  await t.press('ok'); await wait(300); assert.equal(await t.run(() => tizen.tvwindow.getSource().type), 'TV');
 });
 test('on the TV: a failure to switch shows a message', onTv, async t => {
   await t.run(() => { window.tvBroken = true; }); await t.press('ok'); await t.see({ message: 'Could not open Apple TV: broken' });
