@@ -22,25 +22,3 @@ jobs:
             docs/glass-black.png
             docs/glass-settings.png
           retention-days: 7
-  render_refinement:
-    # One-time generated-asset update on this isolated review branch.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ui/liquid-glass-refresh'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node dev/bake.js --icons-only
-      - run: node dev/test.js
-      - run: node dev/shots.js
-      - name: Save new device assets and real simulator screenshots
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add art/*.png docs/*.png
-          git diff --cached --quiet || git commit -m 'docs: render understated hardware illustrations and glass previews'
-          git push origin HEAD:refs/heads/ui/liquid-glass-refresh
