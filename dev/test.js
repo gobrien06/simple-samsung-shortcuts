@@ -284,6 +284,23 @@ test('glass focus moves immediately and honours reduced motion', withState({ gla
   assert.equal(reduced.opacity, '1'); assert.equal(reduced.motion, '0s');
   assert.equal(await t.run(() => getComputedStyle(document.querySelector('#cards .card.on')).transform), 'none');
 });
+test('glass keeps the backdrop flat and settings grouped', withState({ glass: true }), async t => {
+  const home = await t.run(() => ({
+    glow: getComputedStyle(document.getElementById('glow')).display,
+    fill: getComputedStyle(document.querySelector('#plug img.on')).display,
+    card: getComputedStyle(document.querySelector('#cards .card.on')).backgroundImage,
+    clockRadius: getComputedStyle(document.getElementById('clock')).borderRadius
+  }));
+  assert.deepEqual(home, { glow: 'none', fill: 'none', card: 'none', clockRadius: '0px' });
+  await t.row('Appearance');
+  const rows = await t.run(() => ({
+    group: getComputedStyle(document.getElementById('rows')).borderRadius,
+    row: getComputedStyle(document.querySelector('.row')).borderRadius,
+    margin: getComputedStyle(document.querySelector('.row')).marginBottom,
+    fill: getComputedStyle(document.querySelector('.row.on')).backgroundImage
+  }));
+  assert.deepEqual(rows, { group: '16px', row: '8px', margin: '0px', fill: 'none' });
+});
 test('the dim list can be cancelled or chosen', four, async t => {
   await t.row('General', 'Dim when idle'); await t.see({ list: '5 minutes' });
   await t.press('down', 'back'); await t.see({ list: null }); assert.equal((await t.look()).rows['Dim when idle'], '5 minutes');

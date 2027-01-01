@@ -11,7 +11,7 @@ const svg = fs.readFileSync(path.join(__dirname, 'art.svg'), 'utf8'), css = fs.r
 const colours = css.split('\n').filter(l => /^\.[\w., ]+\{ --a:/.test(l)).join('\n');
 const ids = [...svg.matchAll(/symbol id="art-(\w+)"/g)].map(m => m[1]);
 const page = `<style>${colours} body{margin:0;background:transparent} .p{position:absolute;overflow:hidden;border-radius:28px;
-background:radial-gradient(80% 100% at 92% 0%,var(--c),transparent),radial-gradient(100% 120% at 5% 100%,var(--a),transparent),var(--b)}
+background:var(--tile,var(--b))}
 .p svg{position:absolute} .g{position:absolute;left:1400px;width:1400px;height:900px;background:radial-gradient(1304px 900px at 1304px 0,var(--b),transparent);
 clip-path:path(evenodd,'M0 0H1400V900H0Z M-344 200H780a28 28 0 0 1 28 28V820a28 28 0 0 1 -28 28H-344Z')}
 .f{position:absolute;width:1920px;height:1080px;background:radial-gradient(1100px 820px at 1750px 60px,var(--c),transparent 78%),radial-gradient(1300px 900px at 1500px 700px,var(--b),transparent 80%),radial-gradient(1200px 900px at 120px 1000px,var(--b),transparent 80%)}
