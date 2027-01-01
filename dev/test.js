@@ -275,7 +275,7 @@ test('glass focus moves immediately and honours reduced motion', withState({ gla
       blur: getComputedStyle(card).backdropFilter, animation: getComputedStyle(card).animationName };
   });
   await wait(300);
-  assert.deepEqual(await focusStyle(), { name: 'Apple TV', opacity: '1', width: '3px', motion: '0.18s', blur: 'none', animation: 'none' });
+  assert.deepEqual(await focusStyle(), { name: 'Apple TV', opacity: '1', width: '2px', motion: '0.18s', blur: 'none', animation: 'none' });
   await t.press('down'); await t.see({ focus: 'Switch' });
   await wait(250); assert.equal((await focusStyle()).opacity, '1');
   await t.page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

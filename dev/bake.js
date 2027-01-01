@@ -1,7 +1,12 @@
 // Draws the artwork in dev/art.svg to PNG files in art/. The TV shows images smoothly but stutters on vector art.
 // Run after changing artwork or device colours: node dev/bake.js
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
-const root = path.join(__dirname, '..'), chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const root = path.join(__dirname, '..');
+const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
+if (!chrome) throw Error('Chrome was not found. Set CHROME to its path.');
+const iconsOnly = process.argv.includes('--icons-only');
 const svg = fs.readFileSync(path.join(__dirname, 'art.svg'), 'utf8'), css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 const colours = css.split('\n').filter(l => /^\.[\w., ]+\{ --a:/.test(l)).join('\n');
 const ids = [...svg.matchAll(/symbol id="art-(\w+)"/g)].map(m => m[1]);
@@ -31,6 +36,7 @@ clip-path:path(evenodd,'M0 0H1400V900H0Z M-344 200H780a28 28 0 0 1 28 28V820a28 
     fs.writeFileSync(path.join(root, 'art', name), Buffer.from(r.data, 'base64'));
   };
   for (let i = 0; i < ids.length; i++) { await shot(ids[i] + '-big.png', 0, i * 660, 1152, 648); await shot(ids[i] + '.png', 1160, i * 660, 200, 200);
+    if (iconsOnly) continue; // retain existing cached ambient artwork when only device illustrations changed
     await shot(ids[i] + '-glow.png', 1400, i * 910, 1400, 900);
     // Glass look: a full-screen backdrop with the video opening, and the piece that fills the opening.
     await shot(ids[i] + '-glass.webp', 2850, i * 1100, 1920, 1080); await shot(ids[i] + '-fill.webp', 4800 + 175, i * 1100 + 199, 1154, 650); }
