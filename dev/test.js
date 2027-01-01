@@ -1,6 +1,6 @@
 // Tests the launcher in the PC simulation. Usage: node dev/test.js [words in the test's name]
 // It cannot test the real TV: use TV-TEST.md for picture, speed and remote behaviour.
-const fs = require('fs'), path = require('path'), assert = require('assert');
+const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), assert = require('assert'), { execFileSync } = require('child_process');
 const { start, wait } = require('./browser');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const tests = [], test = (name, options, fn) => tests.push({ name, options, fn });
@@ -32,7 +32,8 @@ function prepare(options) {
     const log = window.tvLog = [], source = (number, editName) => ({ type: 'HDMI', number, editName });
     const lists = { connected: [source(4, 'Apple TV'), source(2, 'Switch'), { type: 'TV', number: 1 }], disconnected: [source(1, 'PS5'), source(3, '')] };
     let current = null;
-    const app = { appInfo: { id: 'MinLaunch1.Launcher' }, exit: () => log.push('exit') };
+    window.tvData = [];
+    const app = { appInfo: { id: 'MinLaunch1.Launcher' }, exit: () => log.push('exit'), getRequestedAppControl: () => ({ appControl: { data: window.tvData } }) };
     window.tizen = {
       application: { getCurrentApplication: () => app, launch: id => log.push('launch ' + id) },
       systeminfo: { getPropertyValue: (name, ok) => setTimeout(() => ok(lists), 5) },
@@ -81,6 +82,7 @@ function helpers(page) {
     row: async (...labels) => {   // opens a settings page, then chooses a row in it
       await page.run((a, b) => { [].find.call(document.querySelectorAll('#menu li'), e => e.textContent === a).click(); if (b) [].find.call(document.querySelectorAll('.row'), e => e.firstChild.textContent === b).click(); }, ...labels);
     },
+    ask: (port, age = 0) => page.run((p, a) => { TV.ask = { port: p, time: Date.now() - a }; }, port, age),
     hide: value => page.run(v => setHidden(v), value),
     // Long enough for a hide to count as the Home button. Small steps, because a big jump looks like standby.
     settle: async () => { for (let i = 0; i < 3; i++) { await page.run(() => skipTime(8000)); await wait(1100); } },
@@ -130,17 +132,33 @@ test('live preview follows the selection and stops in settings', withState({ pre
   await t.row('General'); await t.see({ video: 'none', status: '' });
 });
 
-// Upgrading from the old helper-based launcher
-test('a saved legacy request is cleared and cannot override the selected device', { state: FOUR, store: { asked: { port: 2, time: Date.now() } } }, async t => {
-  await t.stays({ video: 'none', focus: 'Apple TV' });
-  assert.equal(await t.run(() => localStorage.getItem('asked')), null);
-  await t.press('ok'); await t.see({ video: 'HDMI 4 full' });
+// Phone shortcuts
+test('a phone request opens a device from home, from settings and while watching', four, async t => {
+  await t.ask(2); await t.see({ video: 'HDMI 2 full' });
+  await t.ask(3); await t.see({ video: 'HDMI 3 full' });
   await t.press('back'); await t.see({ video: 'none' });
-  await t.page.reload(); await t.stays({ video: 'none', focus: 'Apple TV' });
+  await t.stays({ video: 'none' });
+  await t.row('General', 'Dim when idle'); await t.see({ list: '5 minutes' });
+  await t.ask(1); await t.see({ video: 'HDMI 1 full', list: null, screen: 'home' });
 });
-test('a saved legacy request cannot override open last device at start', { state: Object.assign({}, FOUR, { autostart: true }), store: { asked: { port: 2, time: Date.now() } } }, async t => {
-  await t.see({ video: 'HDMI 4 full' }, 4000);
-  assert.equal(await t.run(() => localStorage.getItem('asked')), null);
+test('a phone request interrupts renaming', four, async t => {
+  await t.row('General', 'Arrange and rename devices'); await t.press('right'); await t.see({ screen: 'namer' });
+  await t.ask(2); await t.see({ video: 'HDMI 2 full', screen: 'home' });
+});
+test('old and impossible phone requests are ignored', four, async t => {
+  await t.ask(2, 20000); await t.stays({ video: 'none' });
+  await t.ask(9); await t.stays({ video: 'none' });
+});
+test('a phone request survives the page loading twice, and beats opening the last device', { state: Object.assign({}, FOUR, { autostart: true }) }, async t => {
+  await t.ask(2); await t.see({ video: 'HDMI 2 full' });
+  await t.page.reload(); await t.see({ video: 'HDMI 2 full' }); await t.stays({ video: 'HDMI 2 full' }, 2000);
+});
+test('a phone request is not repeated after a button press', four, async t => {
+  await t.ask(2); await t.see({ video: 'HDMI 2 full' }); await t.press('back'); await t.see({ video: 'none' });
+  await t.page.reload(); await t.stays({ video: 'none' });
+});
+test('a phone request arriving while hidden opens the device', four, async t => {
+  await t.hide(true); await t.ask(3); await t.hide(false); await t.see({ video: 'HDMI 3 full' });
 });
 
 // Home button
@@ -173,7 +191,7 @@ test('a device that wakes the TV from standby keeps the screen', four, async t =
   await t.hide(true); await t.stays({ returns: 0 }, 300);
 });
 test('Home is left alone when the setting is off', withState({ home: false }), async t => {
-  await t.settle(); await t.hide(true); await t.stays({ returns: 0 }, 300);
+  await t.hide(true); await t.stays({ returns: 0 }, 300);
 });
 test('after standby the same device opens again', withState({ home: false }), async t => {
   await t.press('ok'); await t.see({ video: 'HDMI 4 full' });
@@ -357,6 +375,10 @@ test('on the TV: finds and opens the antenna', onTv, async t => {
 test('on the TV: a failure to switch shows a message', onTv, async t => {
   await t.run(() => { window.tvBroken = true; }); await t.press('ok'); await t.see({ message: 'Could not open Apple TV: broken' });
 });
+test('on the TV: reads the port a helper asks for', onTv, async t => {
+  await t.run(() => { tvData = [{ key: 'other', value: ['x'] }, { key: 'hdmi', value: ['2', String(Date.now())] }]; }); await wait(900);
+  assert.equal(await t.run(() => tvLog.pop()), 'source 2');
+});
 test('on the TV: Home reopens this app', onTv, async t => {
   await t.settle(); await t.hide(true); assert.deepEqual(await t.run(() => tvLog), ['launch MinLaunch1.Launcher']);
 });
@@ -373,6 +395,25 @@ test('files: every device type has artwork and colours', null, () => {
 test('files: the version is the same in config.xml and Diagnostics', null, () => {
   assert.equal(/widget[^>]* version="([\d.]+)"/.exec(read('config.xml'))[1], /'Launcher ([\d.]+) /.exec(read('main.js'))[1]);
 });
+test('files: each helper sends its own port to the launcher, then closes', null, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'helpers-'));
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'helpers.js'), dir]);
+    const launcher = /application id="([^"]+)"/.exec(read('config.xml'))[1];
+    for (const port of [1, 2, 3, 4]) {
+      const config = fs.readFileSync(path.join(dir, 'hdmi' + port, 'config.xml'), 'utf8'), id = /application id="([^"]+)" package="([^"]+)"/.exec(config);
+      assert.ok(!config.includes('@')); assert.equal(id[1], 'MinHdmi00' + port + '.HDMI' + port); assert.equal(id[2].length, 10);
+      assert.ok(fs.existsSync(path.join(dir, 'hdmi' + port, 'icon.png')));
+      const sent = [], tizen = {
+        ApplicationControl: function (a, b, c, d, data) { this.data = data; }, ApplicationControlData: function (key, value) { this.key = key; this.value = value; },
+        application: { getCurrentApplication: () => ({ appInfo: { id: id[1] }, exit: () => sent.push('exit') }), launchAppControl: (ask, to, ok) => { sent.push(to, ask.data[0].key, ask.data[0].value[0], Math.abs(ask.data[0].value[1] - Date.now()) < 5000); ok(); } }
+      };
+      vm.runInNewContext(/<script>([\s\S]*)<\/script>/.exec(fs.readFileSync(path.join(dir, 'hdmi' + port, 'index.html'), 'utf8'))[1], { tizen, Date, String });
+      assert.deepEqual(sent, [launcher, 'hdmi', String(port), true, 'exit']);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 (async () => {
   const words = process.argv.slice(2).join(' ').toLowerCase(), queue = tests.filter(t => t.name.toLowerCase().includes(words)), total = queue.length, failed = [];
   if (!total) throw Error('No test matches "' + words + '"');
