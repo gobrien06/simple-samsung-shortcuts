@@ -1,6 +1,6 @@
 # Simple Samsung Shortcuts
 
-**A fast, ad-free home screen for Samsung TVs that takes you straight to your HDMI devices, from your remote.**
+**A fast, ad-free home screen for Samsung TVs that takes you straight to your HDMI devices, from the remote or your phone.**
 
 ![The launcher's home screen, with Apple TV selected](docs/home.png)
 
@@ -10,7 +10,7 @@ Samsung's home screen is built around streaming apps and ads. If everything you 
 - **Live preview** of the selected device (optional).
 - **Home button support.** Press Home once to return to the launcher, or twice quickly for Samsung's screen. In the first 20 seconds after the TV starts, or 10 after opening a device, one press goes to Samsung's screen: a device waking up can switch the TV to its own input then, and the launcher stays out of its way.
 - **Port finder.** Not sure which port something is on? Inputs > See every port live checks each one and shows its picture, including the antenna and any other inputs your TV has.
-- **Apple Home integration (optional).** Control the TV separately through Homebridge for Siri, scenes and automation. See [Apple Home and Homebridge](#apple-home-and-homebridge).
+- **Phone shortcuts.** Open a device from iPhone Shortcuts, Siri, a Mac, or anything that can send a web request.
 - **Three themes**, plus an optional glass look.
 - **OLED care.** It dims when idle, and still elements shift slightly every minute.
 - **No accounts, no tracking, no internet use.** Plain HTML, CSS and JavaScript with no dependencies.
@@ -86,19 +86,27 @@ This is why there's no ready-made download here: a package signed for one TV won
 
 Samsung's own guides: [creating certificates](https://developer.samsung.com/smarttv/develop/tools/additional-tools/vscode/creating-certificates.html) and [updating an app](https://developer.samsung.com/tv-seller-office/faq/application-update.html).
 
-## Apple Home and Homebridge
+## Phone shortcuts
 
-The launcher is a local TV app. For phone control, use [Homebridge Samsung Tizen](https://github.com/tavicu/homebridge-samsung-tizen) on an always-on Homebridge server. Pair the TV with the plugin and add it to Apple Home. Power, volume and remote commands can run locally. Direct HDMI selection through the plugin requires [SmartThings](https://tavicu.github.io/homebridge-samsung-tizen/smartthings/). Configure each HDMI input with its actual port number and a friendly device name.
+The TV can open an installed app when it gets a web request, but on the TV tested it drops any extra information sent along, such as which device you want. So there is one tiny helper app per HDMI port. It passes its port number to the launcher and closes.
 
-For the two controls to coexist, turn **General > Home button opens launcher** off before testing external input switching: the launcher cannot distinguish a Home press from another app or input taking the screen. If startup or preview interferes, also turn **Open last device at start** and **Live preview** off. These are existing preferences, not required changes for remote-only launcher users. Test on the physical TV; behavior can differ across firmware.
+```
+phone  ->  "open the HDMI 2 helper"  ->  helper  ->  launcher opens HDMI 2
+```
 
-With an Apple TV or another Apple Home hub, scenes can also be triggered away from home. No dedicated VPN or public TV port forwarding is required.
+Write the four helpers, then package and install each one the same way as the launcher:
 
-### Upgrading from the per-HDMI helpers
+```
+node dev/helpers.js FOLDER
+```
 
-The four helper apps and their command-polling code were removed in 0.18.0. This version keeps the same launcher app ID and saved settings; sign updates with your existing certificate. Old URL-based shortcuts will no longer open a particular HDMI input.
+Then send a **POST** request to:
 
-Before installing this update, verify that Homebridge can select each named input, including when the launcher is visible and when the TV is in standby. Keep your previous launcher build until the new setup passes the [TV checklist](TV-TEST.md). Once confirmed, uninstall the four separate HDMI helper apps from the TV and retire the old shortcuts; don't uninstall the main launcher just to update it.
+```
+http://TV-ADDRESS:8001/api/v2/applications/MinHdmi002.HDMI2
+```
+
+Change both 2s for another port. In iPhone or Mac Shortcuts, use **Get Contents of URL** with the method set to **POST**. Your phone must be on the same network as the TV. Reserve the TV's address in your router so it doesn't change.
 
 ## Make it your own
 
@@ -108,6 +116,7 @@ Before installing this update, verify that Homebridge can select each named inpu
 | `tv.js` | The only file that talks to the TV, plus the PC simulation |
 | `style.css` | Layout, themes and device colours |
 | `art/` | Ready-made images, drawn from `dev/art.svg` |
+| `helper/` | The phone shortcut helper |
 | `dev/` | PC tools. Not part of the app |
 
 ### Add a device type
@@ -145,6 +154,14 @@ Saving is automatic. For anything other than on and off, pass a list such as `[[
 
 Copy the `body[data-theme="black"]` line in `style.css`, rename it and change the colours. Then add it to the Theme setting in `main.js`.
 
+### Control it from something else
+
+Anything that can send a POST request can use the helpers: a home automation system, a stream deck, or a script.
+
+```
+curl -X POST http://TV-ADDRESS:8001/api/v2/applications/MinHdmi002.HDMI2
+```
+
 ### Support another kind of TV
 
 `main.js` never talks to the TV directly. It only uses the functions in `tv.js`, such as `show`, `hide`, `connected` and `signal`. The simulation in that file is a small working example of what a new version needs.
@@ -164,12 +181,12 @@ After changing how things look, run `node dev/shots.js` to retake the screenshot
 node dev/test.js
 ```
 
-This runs the launcher in a hidden Chrome window and takes under a minute. It needs Node.js 22 or later and Chrome, with no packages to install. Add words to run only matching tests, such as `node dev/test.js Home`. GitHub runs them on every push.
+This runs the launcher in a hidden Chrome window and takes under a minute. It needs Node.js 22 or later and Chrome, with no packages to install. Add words to run only matching tests, such as `node dev/test.js phone`. GitHub runs them on every push.
 
 The tests cover the launcher's logic and layout, not the real TV. Picture, sound, speed and the remote still need a check with `TV-TEST.md`.
 
 ## Privacy and security
 
 - The launcher makes no internet requests. Its settings stay on the TV.
-- Homebridge is optional and separate from the launcher. The TV's own network services remain available independently of the launcher, so keep them on the trusted local network and never forward the TV's ports to the internet. Protect Homebridge and SmartThings credentials outside this repository.
+- The phone shortcuts use a feature the TV already has. Other devices on your network may be able to open apps the same way, so keep guests on a guest network, and never forward the TV's ports to the internet.
 - Developer Mode is needed to install and update. I haven't tested whether the launcher keeps working with it off.
