@@ -6,7 +6,7 @@
 
 ## Liquid Glass: a calmer way to switch inputs
 
-The optional **Glass look** brings quiet translucent surfaces to a remote-first TV interface: a neutral, flat backdrop, thin material edges, a plain clock, and simplified hardware illustrations in muted colours. A soft selection fill and small movement distinguish the focused device without a bright outline or heavy shading.
+The optional **Glass look** surrounds flat, muted hardware illustrations with translucent input plates, soft reflections, a sculpted preview rim and a subtle device-colour backdrop. A thin selection edge and small movement make focus clear without a bright outline.
 
 | Light Glass | Black Glass |
 |---|---|
@@ -17,7 +17,7 @@ Enable it in **Appearance → Glass look**. Settings use grouped rows, restraine
 ![Grouped Appearance settings](docs/glass-settings.png)
 
 - **Remote-first motion:** focus moves gently between devices, with small opacity and transform transitions of 140–240 ms.
-- **Built for Tizen:** flat translucent surfaces, static device PNGs and hairline edges avoid live backdrop blur, filters and animated backgrounds. Navigation is never delayed by an animation.
+- **Built for Tizen:** static glass gradients, pre-rendered device PNGs and cached colour backdrops avoid live backdrop blur, filters and continuously animated backgrounds. Navigation is never delayed by an animation.
 - **OLED-friendly:** no continuous shimmer or ambient animation. Existing dimming and pixel shifts still apply. Reduced-motion preferences disable UI motion where supported.
 
 These are actual 1920×1080 screenshots of the refreshed desktop simulation, not mockups. Recreate them with `node dev/shots.js glass glass-light glass-black glass-settings`; GitHub Actions also captures them as a preview artifact. The refreshed skin still needs on-TV performance verification on the S95B.
