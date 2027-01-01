@@ -6,16 +6,18 @@
 
 ## Liquid Glass: a calmer way to switch inputs
 
-The optional **Glass look** brings a macOS-inspired material treatment to a remote-first TV interface: floating translucent input plates, a sculpted preview rim, a compact glass clock, and an understated selection edge, and original hardware illustrations with muted metal finishes. Focus is communicated through brightness, depth and movement rather than a heavy glowing border.
+The optional **Glass look** brings quiet translucent surfaces to a remote-first TV interface: a neutral, flat backdrop, thin material edges, a plain clock, and simplified hardware illustrations in muted colours. A soft selection fill and small movement distinguish the focused device without a bright outline or heavy shading.
 
 | Light Glass | Black Glass |
 |---|---|
 | ![Glass in the light theme, with Switch selected](docs/glass-light.png) | ![Glass in the black theme, with Steam Deck selected](docs/glass-black.png) |
 
-Enable it in **[Appearance → Glass look](docs/glass-settings.png)**. Glass works with the Dark, Light and Black themes, and with live HDMI preview.
+Enable it in **Appearance → Glass look**. Settings use grouped rows, restrained corner radii and a consistent system typeface. Glass works with the Dark, Light and Black themes, and with live HDMI preview.
 
-- **Remote-first motion:** the focused device shifts gently towards the preview, its artwork lifts slightly, and the focus rim fades in. Device art and ambient colour crossfade over 140–240 ms.
-- **Built for Tizen:** the translucent surfaces use static gradients, pre-rendered device illustrations and colour backdrops, plus static edge highlights, not live backdrop blur or filters. Navigation is never delayed by an animation.
+![Grouped Appearance settings](docs/glass-settings.png)
+
+- **Remote-first motion:** focus moves gently between devices, with small opacity and transform transitions of 140–240 ms.
+- **Built for Tizen:** flat translucent surfaces, static device PNGs and hairline edges avoid live backdrop blur, filters and animated backgrounds. Navigation is never delayed by an animation.
 - **OLED-friendly:** no continuous shimmer or ambient animation. Existing dimming and pixel shifts still apply. Reduced-motion preferences disable UI motion where supported.
 
 These are actual 1920×1080 screenshots of the refreshed desktop simulation, not mockups. Recreate them with `node dev/shots.js glass glass-light glass-black glass-settings`; GitHub Actions also captures them as a preview artifact. The refreshed skin still needs on-TV performance verification on the S95B.
