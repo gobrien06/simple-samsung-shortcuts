@@ -161,21 +161,121 @@ main { animation: appear .18s ease-out; }
 #namer h1 { font-size: 40px; font-weight: 500; line-height: 1.2; }
 #namer input { display: block; width: 640px; height: 84px; margin: 64px 0 20px; padding: 0 28px; border: 4px solid var(--focus); border-radius: 18px; outline: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 32px; }
 
-/* Glass look: see-through panels over a soft backdrop drawn ahead of time (dev/bake.js).
-   Never use backdrop-filter here: live blurring is far too slow on the TV. */
-.glass { --row: rgba(255,255,255,.1); --edge: rgba(255,255,255,.2); --panel: rgba(38,42,50,.94); --shine: rgba(255,255,255,.28); --tint: .62; }
-body.glass[data-theme="light"] { --row: rgba(255,255,255,.5); --edge: rgba(255,255,255,.75); --panel: rgba(246,247,249,.96); --shine: #fff; --tint: .42; }
-body.glass[data-theme="black"] { --row: rgba(255,255,255,.08); --edge: rgba(255,255,255,.16); --panel: rgba(20,21,24,.96); --shine: rgba(255,255,255,.2); --tint: .3; }
-.glass #glow img { left: 0; width: 1920px; height: 1080px; }
+/* Liquid Glass: layered static optics over the baked device-colour backdrop.
+   No backdrop-filter, animated gradients, masks or runtime blur. Keep the hardware
+   video opening unchanged; only opacity and small transforms animate. */
+.glass {
+  --row: rgba(220,232,255,.10);
+  --edge: rgba(230,241,255,.24);
+  --panel: rgba(23,30,43,.96);
+  --shine: rgba(255,255,255,.48);
+  --glass-surface: linear-gradient(155deg, rgba(255,255,255,.18), rgba(255,255,255,.045) 38%, rgba(12,19,33,.26));
+  --glass-rim: rgba(245,250,255,.90);
+  --glass-shadow: rgba(0,0,0,.24);
+  --glass-focus: linear-gradient(145deg, #f9fcff, #cbdcf1);
+  --tint: .68;
+}
+body.glass[data-theme="light"] {
+  --row: rgba(255,255,255,.48);
+  --edge: rgba(255,255,255,.82);
+  --panel: rgba(241,245,250,.97);
+  --shine: rgba(255,255,255,.95);
+  --glass-surface: linear-gradient(155deg, rgba(255,255,255,.78), rgba(255,255,255,.18) 45%, rgba(114,139,170,.09));
+  --glass-rim: #344865;
+  --glass-shadow: rgba(38,60,90,.15);
+  --glass-focus: linear-gradient(145deg, #374968, #202d43);
+  --tint: .42;
+}
+body.glass[data-theme="black"] {
+  --row: rgba(255,255,255,.065);
+  --edge: rgba(255,255,255,.18);
+  --panel: rgba(17,19,23,.97);
+  --shine: rgba(255,255,255,.34);
+  --glass-surface: linear-gradient(155deg, rgba(255,255,255,.105), rgba(255,255,255,.025) 40%, rgba(0,0,0,.3));
+  --glass-shadow: rgba(0,0,0,.45);
+  --tint: .26;
+}
+
+/* Cached optics: don't force permanent compositor layers for all the large images. */
+.glass #glow img { left: 0; width: 1920px; height: 1080px; will-change: auto; transition-duration: .24s; }
 .glass.sub #glow { display: block; }
-.glass #plug img { position: absolute; top: 0; left: 0; width: 1154px; height: 650px; opacity: 0; transition: opacity .3s ease-out; will-change: opacity; }
+.glass #plug img { position: absolute; top: 0; left: 0; width: 1154px; height: 650px; opacity: 0; transition: opacity .24s ease-out; }
 .glass #plug img.on { opacity: var(--tint); }
-.glass #side, .glass .row, .glass #list { border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--shine); }
-/* A glass frame around the picture. */
-.glass #home::before { content: ""; position: absolute; left: 164px; top: 188px; width: 1176px; height: 672px; border: 12px solid var(--row); border-radius: 40px; box-shadow: 0 0 0 1px var(--edge); }
-/* Each device sits on its own glass plate, and the highlight goes around the whole plate. */
-.glass .card { border-radius: 28px; background: var(--row); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 1px var(--shine); }
-.glass #cards.four .card { border-radius: 20px; }
-.glass .card::before, .glass #cards.four .card::before { width: 464px; height: auto; bottom: -4px; border-radius: 32px; }
-.glass #cards.four .card::before { border-radius: 24px; }
-.glass .row.on { border-color: transparent; box-shadow: none; }
+.glass .view { transform: none; will-change: auto; transition: opacity .18s ease-out; }
+
+/* The layered edge and reflection are static. Expanded menus remain legible over art. */
+.glass #side, .glass .row, .glass #list, .glass #clock, .glass .card {
+  background-color: var(--row);
+  background-image: var(--glass-surface);
+  box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge), 0 6px 16px var(--glass-shadow);
+}
+.glass #side, .glass #list { border: 0; border-radius: 32px; }
+.glass #side.open, .glass #list { background-color: var(--panel); }
+.glass #menu li { border-radius: 22px; }
+.glass #menu li.current { background-color: var(--row); box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge); }
+.glass #menu li.on, .glass .row.on, .glass #list li.on {
+  color: var(--on-focus);
+  background: var(--glass-focus);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+}
+.glass #menu li.on span { font-weight: 600; }
+.glass #clock {
+  left: 1368px; top: 88px; padding: 12px 22px; border-radius: 32px;
+  font-size: 56px; font-weight: 400; line-height: 1.1;
+  letter-spacing: -.035em; font-variant-numeric: tabular-nums;
+}
+
+/* Sculpted rim outside the picture; no new element covers the live video. */
+.glass #home::before, .glass #finder::before {
+  content: ""; position: absolute; pointer-events: none;
+  left: 164px; top: 188px; width: 1176px; height: 672px;
+  border: 12px solid var(--row); border-top-color: var(--shine);
+  border-radius: 40px;
+  box-shadow: 0 0 0 1px var(--edge), 0 12px 28px var(--glass-shadow), inset 0 0 0 1px var(--edge);
+}
+.glass #status { background: rgba(18,24,35,.92); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.24); }
+.glass.live #status { background: #c9202f; }
+
+/* Each input floats on a rounded plate. Animate only the focused tile and its ring.
+   Long names, four-device mode and the six-port finder keep their existing footprint. */
+.glass .card { border-radius: 32px; transition: transform .18s cubic-bezier(.2,.75,.25,1); }
+.glass #cards.four .card, .glass #ports .card { border-radius: 26px; }
+.glass #ports.many .card { border-radius: 22px; }
+.glass .card .art { padding: 10px; transition: transform .18s cubic-bezier(.2,.75,.25,1); }
+.glass #ports.many .card .art { padding: 8px; }
+.glass .card .text { margin-left: 18px; padding-right: 16px; flex: 1; min-width: 0; }
+.glass .card .text span { font-weight: 500; }
+.glass .card .text small { opacity: .86; }
+.glass .card.on .text span { font-weight: 600; }
+.glass .card::before, .glass #cards.four .card::before, .glass #ports .card::before, .glass #ports.many .card::before {
+  top: -3px; left: -3px; right: -3px; bottom: -3px; width: auto; height: auto;
+  border: 3px solid var(--glass-rim); border-radius: 35px;
+  box-shadow: 0 0 0 2px var(--edge), 0 5px 14px var(--glass-shadow), inset 0 1px 0 var(--shine);
+  pointer-events: none; will-change: auto;
+  transform: scale(.985); transition: opacity .14s ease-out, transform .18s cubic-bezier(.2,.75,.25,1);
+}
+.glass #cards.four .card::before, .glass #ports .card::before { border-radius: 29px; }
+.glass #ports.many .card::before { border-radius: 25px; }
+.glass .card.on::before, .glass #cards.four .card.on::before, .glass #ports .card.on::before, .glass #ports.many .card.on::before { transform: none; }
+.glass .card.on:not(.held) { transform: translateX(-6px); }
+.glass .card.on .art { transform: scale(1.035); }
+.glass .card.held { transform: translateX(20px); }
+.glass .card.held .art { transform: none; }
+
+.glass .row { border-radius: 24px; }
+.glass .row b { opacity: .9; }
+.glass .row.on b { opacity: 1; }
+.glass .choice .art { border-radius: 30px; padding: 7px; background: var(--row); background-image: var(--glass-surface); box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--edge); }
+.glass .choice.on .art { box-shadow: 0 0 0 3px var(--glass-rim), inset 0 1px 0 var(--shine); }
+.glass #list li { border-radius: 20px; }
+.glass #namer input { border: 3px solid var(--glass-rim); border-radius: 24px; background-color: var(--panel); background-image: var(--glass-surface); }
+
+/* Respect reduced motion where supported. Navigation never waits for animations. */
+@media (prefers-reduced-motion: reduce) {
+  .view, #glow img, .glass .view, .glass #glow img, .glass #plug img,
+  .card, .card::before, .glass .card, .glass .card::before, .glass #cards.four .card::before,
+  .glass #ports .card::before, .glass #ports.many .card::before, .glass .card .art,
+  #menu li span, #dim { transition: none; }
+  main, #list { animation: none; }
+  .glass .card.on:not(.held), .glass .card.on .art { transform: none; }
+}

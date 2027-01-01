@@ -12,3 +12,13 @@ jobs:
         with:
           node-version: 22
       - run: node dev/test.js
+      - run: node dev/shots.js glass glass-light glass-black glass-settings
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-preview
+          path: |
+            docs/glass.png
+            docs/glass-light.png
+            docs/glass-black.png
+            docs/glass-settings.png
+          retention-days: 7

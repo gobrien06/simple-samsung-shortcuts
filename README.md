@@ -2,7 +2,25 @@
 
 **A fast, ad-free home screen for Samsung TVs that takes you straight to your HDMI devices, from the remote or your phone.**
 
-![The launcher's home screen, with Apple TV selected](docs/home.png)
+![Glass launcher home screen, with Apple TV selected](docs/glass.png)
+
+## Liquid Glass: a calmer way to switch inputs
+
+The optional **Glass look** brings a macOS-inspired material treatment to a remote-first TV interface: floating translucent input plates, a sculpted preview rim, a compact glass clock, and a softly illuminated selection ring.
+
+| Light | Dark |
+|---|---|
+| ![Glass in the light theme](docs/glass-light.png) | ![Glass appearance settings](docs/glass-settings.png) |
+
+Enable it in **Appearance → Glass look**. Glass works with the Dark, Light and Black themes, and with live HDMI preview.
+
+- **Remote-first motion:** the focused device shifts gently towards the preview, its artwork lifts slightly, and the focus rim fades in. Device art and ambient colour crossfade over 140–240 ms.
+- **Built for Tizen:** the translucent surfaces use static gradients, pre-rendered device-colour backdrops and edge highlights, not live backdrop blur or filters. Navigation is never delayed by an animation.
+- **OLED-friendly:** no continuous shimmer or ambient animation. Existing dimming and pixel shifts still apply. Reduced-motion preferences disable UI motion where supported.
+
+The existing desktop-simulation screenshots illustrate the glass mode; updated captures can be generated with `node dev/shots.js glass glass-light glass-black glass-settings`. The refreshed skin still needs on-TV performance verification on the S95B.
+
+## Why this launcher?
 
 Samsung's home screen is built around streaming apps and ads. If everything you watch or play comes from a box plugged into HDMI, it's just in the way. This launcher shows your devices, opens the one you pick, and does very little else.
 
@@ -19,15 +37,14 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 
 > Built for and tested on one TV: a 2022 Samsung S95B (Tizen 6.5). It targets Tizen 6.0 and later, but other models are untested. This is a personal project, not affiliated with Samsung or any of the device makers named here.
 
-## Screenshots
+## Other launcher views
 
 | | |
 |---|---|
-| ![Switch selected](docs/switch.png) Each device has its own artwork and colour | ![Light theme](docs/light.png) Light theme (there is also pure black) |
+| ![Default home screen](docs/home.png) Classic dark look | ![Switch selected](docs/switch.png) Device artwork and colour |
+| ![Light theme](docs/light.png) Light theme (there is also pure black) | ![General settings](docs/settings.png) Settings |
 | ![Choosing what is on an HDMI port](docs/devices.png) Choosing what is plugged in | ![Arranging devices](docs/arrange.png) Reordering and renaming |
 | ![Every port](docs/ports.png) Finding out which port a device is on | |
-| ![Glass look](docs/glass.png) The optional glass look | ![Glass look in the light theme](docs/glass-light.png) Glass with the light theme |
-| ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
 These come from the PC simulation, so the font differs slightly from the TV's.
 

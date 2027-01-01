@@ -266,6 +266,24 @@ test('the glass look can be turned on, is saved, and still shows live video', wi
   await t.see({ status: 'Live' }); await wait(200); assert.equal(await t.run(() => getComputedStyle(document.getElementById('plug')).opacity), '0');
   await t.row('Appearance', 'Glass look'); await wait(200); assert.deepEqual(await images(), [['art/appletv-glow.png'], []]);
 });
+// Liquid Glass should remain a CSS-only skin, with a visible remote focus and no live blur.
+test('glass focus moves immediately and honours reduced motion', withState({ glass: true }), async t => {
+  const focusStyle = () => t.run(() => {
+    const card = document.querySelector('#cards .card.on'), ring = getComputedStyle(card, '::before');
+    return { name: card.querySelector('.text span').textContent, opacity: ring.opacity,
+      width: ring.borderTopWidth, motion: getComputedStyle(card).transitionDuration,
+      blur: getComputedStyle(card).backdropFilter, animation: getComputedStyle(card).animationName };
+  });
+  await wait(300);
+  assert.deepEqual(await focusStyle(), { name: 'Apple TV', opacity: '1', width: '3px', motion: '0.18s', blur: 'none', animation: 'none' });
+  await t.press('down'); await t.see({ focus: 'Switch' });
+  await wait(250); assert.equal((await focusStyle()).opacity, '1');
+  await t.page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await t.press('down'); await t.see({ focus: 'Steam Deck' });
+  const reduced = await focusStyle();
+  assert.equal(reduced.opacity, '1'); assert.equal(reduced.motion, '0s');
+  assert.equal(await t.run(() => getComputedStyle(document.querySelector('#cards .card.on')).transform), 'none');
+});
 test('the dim list can be cancelled or chosen', four, async t => {
   await t.row('General', 'Dim when idle'); await t.see({ list: '5 minutes' });
   await t.press('down', 'back'); await t.see({ list: null }); assert.equal((await t.look()).rows['Dim when idle'], '5 minutes');
@@ -342,6 +360,7 @@ for (const [name, steps] of [['home', []], ['sidebar', [t => t.press('left')]], 
   ['general with sidebar', [t => t.row('General'), t => t.press('left')]], ['choice list', [t => t.row('General', 'Dim when idle')]], ['picker', [t => t.row('Inputs', 'HDMI 2')]],
   ['arranging', [t => t.row('General', 'Arrange and rename devices'), t => t.press('ok')]], ['naming', [t => t.row('General', 'Arrange and rename devices'), t => t.press('right')]],
   ['glass home', [t => t.row('Appearance', 'Glass look'), t => t.press('left', 'back')]], ['glass settings', [t => t.row('Appearance', 'Glass look')]],
+  ['glass port finder', [t => t.row('Appearance', 'Glass look'), extras]],
   ['every port', [finder]], ['every port, with others', [extras]],
   ['diagnostics', [t => t.row('General', 'Diagnostics')]]]) {
   test('nothing sticks out: ' + name, withState({ names: { 4: 'WWWWWWWWWWWWWWWW' } }), async t => {

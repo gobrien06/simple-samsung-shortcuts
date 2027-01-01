@@ -36,6 +36,9 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Live preview appears, has rounded corners, and does not flicker
 - [ ] Seconds until the preview appears: ____ (over 3: turn it off)
 - [ ] Moving between tiles feels immediate
+- [ ] Appearance > Glass look: hold Up or Down through all devices; the rim moves without flicker, delay or dropped remote presses
+- [ ] Check Glass in Dark, Light and Black; ensure text and focus are readable from the sofa
+- [ ] With Glass enabled, review live preview, every port, and arrange/rename; the video opening remains clear and the held tile is recognisable
 - [ ] Text is readable from the sofa
 - [ ] Inputs > See every port live: each port's picture and status match what is really plugged in
 - [ ] A sleeping console keeps its tile and shows No signal
