@@ -89,14 +89,6 @@ var TV = (function () {
             function () { note('come back accepted'); }, function (e) { note('come back failed: ' + e.name + ' ' + e.message); });
         } catch (e) { note('come back failed: ' + e.name + ' ' + e.message); }
       },
-      // The HDMI port a helper app asked for: {port, time}, or null.
-      asked: function () {
-        try {
-          var data = app.getRequestedAppControl().appControl.data;
-          var hit = data.find(function (d) { return d.key === 'hdmi'; });
-          return hit ? { port: Number(hit.value[0]), time: Number(hit.value[1]) } : null;
-        } catch (e) { return null; }
-      },
       exit: function () { app.exit(); }
     };
   }
@@ -136,8 +128,6 @@ var TV = (function () {
     hide: function () { return later(function () { box.hidden = true; }); },
     returns: 0,   // how often the launcher asked to come back
     comeBack: function () { TV.returns++; },
-    ask: null,   // set to {port, time} to simulate a helper app
-    asked: function () { return TV.ask; },
     exit: function () { TV.exited = true; }
   };
 })();

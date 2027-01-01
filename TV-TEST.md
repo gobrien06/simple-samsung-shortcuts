@@ -42,6 +42,15 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Unplugging and replugging a device is noticed within about 10 seconds
 - [ ] Screen dims after 5 minutes, and one press wakes it
 
+## 4. Optional Apple Home / Homebridge migration
+
+- [ ] Verify each configured HDMI input from Apple Home with the launcher on screen and while watching another input.
+- [ ] Test from standby: Homebridge wakes the TV and selects the intended input.
+- [ ] Verify the selected input stays on screen after the launcher would normally return. If it interferes, disable General > Home button opens launcher; also check Open last device at start and Live preview.
+- [ ] Verify TV power off, volume and Apple Home scenes, including remotely if a home hub is configured.
+- [ ] Verify native launcher tiles still select each input and Back returns to the launcher.
+- [ ] Confirm the replacement works before uninstalling the four old HDMI helper apps and retiring the old phone shortcuts.
+
 ## Decision
 - **Section 1 fails:** try switching the TV to its real input instead. If the TV does not allow that, stop here.
 - **Section 1 passes, but direct startup is faster:** keep the launcher as an app; leave Home and startup alone.
