@@ -13,7 +13,10 @@ const home = { v: 7, slots: { 1: 'ps5', 2: 'switch', 3: 'steamdeck', 4: 'appletv
         if (family.startsWith('InterPreview')) await face.load();
         if (family.startsWith('Geist')) await document.fonts.load('400 26px Geist');
         await document.fonts.ready;
-        document.getElementById('clock').textContent = '7:41 PM';
+        const clock = document.getElementById('clock');
+        const fixClock = () => { if (clock.textContent !== '7:41 PM') clock.textContent = '7:41 PM'; };
+        new MutationObserver(fixClock).observe(clock, { childList: true, subtree: true, characterData: true });
+        fixClock();
       }, family);
       await wait(1100);
       const r = await page.send('Page.captureScreenshot', { format:'png', clip:{ x:1336, y:64, width:528, height:836, scale:1 } });
