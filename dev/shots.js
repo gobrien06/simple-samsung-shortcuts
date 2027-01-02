@@ -10,11 +10,11 @@ const shots = [
   ['glass', { glass: true }, []],
   ['glass-light', { glass: true, theme: 'light', last: 2 }, []],
   ['glass-black', { glass: true, theme: 'black', last: 3 }, []],
-  ['glass-ports', { glass: true }, [['#menu li', 'Inputs'], ['.row', 'See every port']]],
+  ['glass-ports', { glass: true }, [['#menu li', 'Inputs'], ['.row', 'Port Activity Monitor']]],
   ['glass-settings', { glass: true }, [['#menu li', 'Appearance']]],
   ['settings', {}, [['#menu li', 'General']]],
   ['devices', {}, [['#menu li', 'Inputs'], ['.row', 'HDMI 2']]],
-  ['ports', {}, [['#menu li', 'Inputs'], ['.row', 'See every port']]],
+  ['ports', {}, [['#menu li', 'Inputs'], ['.row', 'Port Activity Monitor']]],
   ['arrange', {}, [['#menu li', 'General'], ['.row', 'Arrange']]]
 ];
 (async () => {
@@ -24,7 +24,13 @@ const shots = [
   for (const [name, extra, clicks] of shots.filter(s => !only.length || only.includes(s[0]))) {
     const page = await browser.open(`localStorage.setItem('launcher', ${JSON.stringify(JSON.stringify(Object.assign({}, home, extra)))})`);
     for (const c of clicks) await page.run((list, text) => { [].find.call(document.querySelectorAll(list), e => e.textContent.includes(text)).click(); }, ...c);
-    await wait(1200);
+    if (name === 'ports' || name === 'glass-ports') {
+      await page.run(() => { TV.dark = [2, 4]; });
+      for (let i = 0; i < 300; i++) {
+        if (await page.run(() => document.querySelector('#ports .card.on .text span')?.textContent === 'HDMI 4' && document.querySelector('#ports .card.on .state')?.textContent === 'Nothing detected')) break;
+        await wait(100);
+      }
+    } else await wait(1200);
     const r = await page.send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(r.data, 'base64'));
   }

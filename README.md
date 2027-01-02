@@ -12,14 +12,14 @@ Enable **Appearance → Glass look** for a single translucent input tray with a 
 |---|---|
 | ![Light Glass Tray](docs/glass-light.png) | ![Black Glass Tray](docs/glass-black.png) |
 
-The tray uses static gradients and cached artwork with short opacity/transform transitions, not live backdrop blur. The actual HDMI video opening stays the same. Glass Tray is also used in the port finder; physical S95B validation is still needed.
+The tray uses static gradients and cached artwork with short opacity/transform transitions, not live backdrop blur. The actual HDMI video opening stays the same. Glass Tray is also used in the Port Activity Monitor; physical S95B validation is still needed.
 
 Samsung's home screen is built around streaming apps and ads. If everything you watch or play comes from a box plugged into HDMI, it's just in the way. This launcher shows your devices, opens the one you pick, and does very little else.
 
 - **One tile per device.** Names come from the TV's own input list. You can rename and reorder them.
 - **Live preview** of the selected device (optional).
 - **Home button support.** Press Home once to return to the launcher, or twice quickly for Samsung's screen. In the first 20 seconds after the TV starts, or 10 after opening a device, one press goes to Samsung's screen: a device waking up can switch the TV to its own input then, and the launcher stays out of its way.
-- **Port finder.** Not sure which port something is on? Inputs > See every port live checks each one and shows its picture, including the antenna and any other inputs your TV has.
+- **Port Activity Monitor.** Inputs > Port Activity Monitor checks each input in turn, including antenna and other available inputs. The selected port has a live picture and the others show their last verified signal; connection updates run every two seconds. After 30 seconds without a change or remote interaction, the monitor checks the other ports again and returns to the selected input. The TV can only preview one source at a time.
 - **Phone shortcuts.** Open a device from iPhone Shortcuts, Siri, a Mac, or anything that can send a web request.
 - **Three themes**, plus an optional glass look.
 - **OLED care.** It dims when idle, and still elements shift slightly every minute.
@@ -37,8 +37,8 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 |---|---|
 | ![Switch selected](docs/switch.png) Each device has its own artwork and colour | ![Light theme](docs/light.png) Light theme (there is also pure black) |
 | ![Choosing what is on an HDMI port](docs/devices.png) Choosing what is plugged in | ![Arranging devices](docs/arrange.png) Reordering and renaming |
-| ![Every port](docs/ports.png) Finding out which port a device is on | |
-| ![Glass port finder](docs/glass-ports.png) Glass Tray in every port | |
+| ![Port Activity Monitor](docs/ports.png) Finding out which port a device is on | |
+| ![Glass Port Activity Monitor](docs/glass-ports.png) Glass Tray in Port Activity Monitor | |
 | ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
 These come from the PC simulation, so the font differs slightly from the TV's.

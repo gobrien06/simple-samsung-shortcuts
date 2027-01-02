@@ -68,7 +68,7 @@ main > * { pointer-events: auto; }
 .card.on::before { opacity: 1; }
 
 /* Burn-in protection: main.js changes --dx and --dy every minute. */
-#clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #finder > h1, #keys, #look, #ports, #stage img { transform: translate(var(--dx), var(--dy)); }
+#clock, #side, #cards, #status, #tip, #list, #namer, #message, #nothing, #picker, #page, #finder > h1, #look, #ports, #stage img { transform: translate(var(--dx), var(--dy)); }
 /* Keep these smaller than the screen, with room to move: if anything sticks out, the TV can zoom out and show a white border. */
 #page { width: 1300px; height: 1060px; }
 #picker { width: 1400px; height: 1060px; }
@@ -133,7 +133,6 @@ main { animation: appear .18s ease-out; }
 
 /* Every port with its status. The video uses the same opening as the home screen. */
 #finder h1 { position: absolute; left: 180px; top: 72px; font-size: 40px; font-weight: 500; line-height: 1.2; }
-#keys { position: absolute; left: 180px; top: 132px; font-size: 24px; }
 #look { position: absolute; left: 276px; top: 460px; width: 952px; text-align: center; }
 #look b { display: block; margin-bottom: 12px; font-size: 36px; font-weight: 500; }
 .live #look { display: none; }

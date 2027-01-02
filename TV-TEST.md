@@ -37,9 +37,10 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Seconds until the preview appears: ____ (over 3: turn it off)
 - [ ] Moving between tiles feels immediate
 - [ ] With Glass look on, the tray and selected row are clear in Dark, Light and Black, including at sofa distance
-- [ ] The thin glass preview frame does not cover the picture or create a visible gap; the port finder and rearranging still work
+- [ ] The thin glass preview frame does not cover the picture or create a visible gap; the Port Activity Monitor and rearranging still work
 - [ ] Text is readable from the sofa
-- [ ] Inputs > See every port live: each port's picture and status match what is really plugged in
+- [ ] Inputs > Port Activity Monitor: each port's picture and last verified status match the actual signal; turn an unselected device off and wait for the next sweep
+- [ ] Remote navigation interrupts a sweep; opening a device or dimming the screen stops automatic switching. After a quiet period the monitor checks other inputs and returns to the selected port
 - [ ] A sleeping console keeps its tile and shows No signal
 - [ ] Unplugging and replugging a device is noticed within about 10 seconds
 - [ ] Screen dims after 5 minutes, and one press wakes it
