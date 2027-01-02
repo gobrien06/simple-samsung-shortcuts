@@ -6,7 +6,7 @@
 
 ## Glass Tray
 
-Enable **Appearance → Glass look** for a single translucent input tray with a softly raised selection and a thinner preview frame. The original device art, type and ambient colours are unchanged.
+Enable **Appearance → Glass look** for a single translucent input tray with a softly raised selection and a thinner preview frame. The original device art and ambient colours are unchanged.
 
 | Light Glass | Black Glass |
 |---|---|
@@ -41,7 +41,7 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 | ![Glass port finder](docs/glass-ports.png) Glass Tray in every port | |
 | ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
-These come from the PC simulation, so the font differs slightly from the TV's.
+These come from the PC simulation. The launcher bundles [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License for consistent, legible typography on desktop and TV. The 68 KiB WOFF2 is loaded locally, with the TV's native font as a fallback.
 
 ## Try it without a TV
 
@@ -61,7 +61,7 @@ Open http://localhost:8137 in a window at least 1920x1080, or zoom out. Use the 
 4. **Create a certificate** for your TV (see the next section).
 5. **Package and install:**
 
-   Copy `config.xml`, `index.html`, `style.css`, `tv.js`, `main.js`, `icon.png` and the `art` folder to an empty folder, so development files stay out of the app. Then run:
+   Copy `config.xml`, `index.html`, `style.css`, `tv.js`, `main.js`, `icon.png`, and the `art` and `fonts` folders to an empty folder, so development files stay out of the app. Then run:
 
    ```
    tizen package -t wgt -s YOUR-PROFILE -o out -- APP-FOLDER

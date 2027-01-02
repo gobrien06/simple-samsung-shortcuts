@@ -12,3 +12,24 @@ jobs:
         with:
           node-version: 22
       - run: node dev/test.js
+  font-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ui/geist-typography'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node dev/font-preview.js
+      - run: node dev/shots.js home switch light glass glass-light glass-black glass-settings settings devices arrange
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/font-comparison.png docs/home.png docs/switch.png docs/light.png docs/glass.png docs/glass-light.png docs/glass-black.png docs/glass-settings.png docs/settings.png docs/devices.png docs/arrange.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Render actual typography comparison and refresh launcher screenshots"
+            git push
+          fi

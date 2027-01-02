@@ -38,7 +38,7 @@ The Switch and Apple TV do not need 4K 120Hz. If you buy a PS5, repeat this sect
 - [ ] Moving between tiles feels immediate
 - [ ] With Glass look on, the tray and selected row are clear in Dark, Light and Black, including at sofa distance
 - [ ] The thin glass preview frame does not cover the picture or create a visible gap; the port finder and rearranging still work
-- [ ] Text is readable from the sofa
+- [ ] Text is readable from the sofa; the bundled font loads on startup and the clock and long device names fit without flicker
 - [ ] Inputs > See every port live: each port's picture and status match what is really plugged in
 - [ ] A sleeping console keeps its tile and shows No signal
 - [ ] Unplugging and replugging a device is noticed within about 10 seconds
