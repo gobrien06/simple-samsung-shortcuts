@@ -2,7 +2,17 @@
 
 **A fast, ad-free home screen for Samsung TVs that takes you straight to your HDMI devices, from the remote or your phone.**
 
-![The launcher's home screen, with Apple TV selected](docs/home.png)
+![Glass Tray launcher, with Apple TV selected](docs/glass.png)
+
+## Glass Tray
+
+Enable **Appearance → Glass look** for a single translucent input tray with a softly raised selection and a thinner preview frame. The original device art, type and ambient colours are unchanged.
+
+| Light Glass | Black Glass |
+|---|---|
+| ![Light Glass Tray](docs/glass-light.png) | ![Black Glass Tray](docs/glass-black.png) |
+
+The tray uses static gradients and cached artwork with short opacity/transform transitions, not live backdrop blur. The actual HDMI video opening stays the same. Glass Tray is also used in the port finder; physical S95B validation is still needed.
 
 Samsung's home screen is built around streaming apps and ads. If everything you watch or play comes from a box plugged into HDMI, it's just in the way. This launcher shows your devices, opens the one you pick, and does very little else.
 
@@ -19,14 +29,16 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 
 > Built for and tested on one TV: a 2022 Samsung S95B (Tizen 6.5). It targets Tizen 6.0 and later, but other models are untested. This is a personal project, not affiliated with Samsung or any of the device makers named here.
 
-## Screenshots
+## Other launcher views
+
+![The classic home screen, with Apple TV selected](docs/home.png)
 
 | | |
 |---|---|
 | ![Switch selected](docs/switch.png) Each device has its own artwork and colour | ![Light theme](docs/light.png) Light theme (there is also pure black) |
 | ![Choosing what is on an HDMI port](docs/devices.png) Choosing what is plugged in | ![Arranging devices](docs/arrange.png) Reordering and renaming |
 | ![Every port](docs/ports.png) Finding out which port a device is on | |
-| ![Glass look](docs/glass.png) The optional glass look | ![Glass look in the light theme](docs/glass-light.png) Glass with the light theme |
+| ![Glass port finder](docs/glass-ports.png) Glass Tray in every port | |
 | ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
 These come from the PC simulation, so the font differs slightly from the TV's.

@@ -266,6 +266,49 @@ test('the glass look can be turned on, is saved, and still shows live video', wi
   await t.see({ status: 'Live' }); await wait(200); assert.equal(await t.run(() => getComputedStyle(document.getElementById('plug')).opacity), '0');
   await t.row('Appearance', 'Glass look'); await wait(200); assert.deepEqual(await images(), [['art/appletv-glow.png'], []]);
 });
+test('glass tray preserves device art, a thin video rim and immediate remote focus', withState({ glass: true }), async t => {
+  await t.see({ focus: 'Apple TV' }); await wait(250);
+  const style = () => t.run(() => {
+    const tray = document.getElementById('cards'), card = tray.querySelector('.card.on');
+    const plate = getComputedStyle(card, '::before'), rim = getComputedStyle(document.getElementById('home'), '::before');
+    return {
+      tray: getComputedStyle(tray).backgroundImage,
+      cardBg: getComputedStyle(card).backgroundColor, art: getComputedStyle(card.querySelector('.art')).width,
+      image: card.querySelector('img').getAttribute('src'), height: getComputedStyle(card).height,
+      plate: plate.backgroundImage, opacity: plate.opacity, border: plate.borderTopWidth,
+      blur: getComputedStyle(tray).backdropFilter, motion: plate.transitionDuration,
+      rim: [rim.left, rim.top, rim.width, rim.height, rim.borderTopWidth]
+    };
+  });
+  const first = await style();
+  assert.match(first.tray, /^linear-gradient/);
+  assert.match(first.plate, /^linear-gradient/);
+  assert.deepEqual([first.cardBg, first.art, first.image, first.height, first.opacity, first.border, first.blur], ['rgba(0, 0, 0, 0)', '144px', 'art/appletv.png', '162px', '1', '1px', 'none']);
+  assert.deepEqual(first.rim, ['172px', '196px', '1160px', '656px', '4px']);
+  await t.press('down', 'down'); await t.see({ focus: 'Steam Deck' }); await wait(250);
+  assert.equal((await style()).image, 'art/steamdeck.png'); assert.equal((await style()).opacity, '1');
+  assert.equal(await t.run(() => document.querySelectorAll('#cards .card.on').length), 1);
+  await t.page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await t.press('up'); await t.see({ focus: 'Switch' }); assert.equal((await style()).motion, '0s');
+  await t.row('Appearance', 'Glass look'); await t.page.reload(); await wait(250);
+  assert.equal(await t.run(() => getComputedStyle(document.getElementById('cards')).backgroundImage), 'none');
+});
+test('three-device glass tray fits safely and keeps the original large device icons', withState({ glass: true, slots: Object.assign({}, FOUR.slots, { 1: 'hidden' }) }), async t => {
+  await t.see({cards: ['Apple TV', 'Switch', 'Steam Deck']});
+  const sizes = await t.run(() => {
+    const tray = document.getElementById('cards'), card = tray.querySelector('.card');
+    return [getComputedStyle(card).height, getComputedStyle(card.querySelector('.art')).width, tray.getBoundingClientRect().height];
+  });
+  assert.deepEqual(sizes, ['216px', '200px', 672]);
+});
+test('glass port tray fits six visible ports and keeps scrolling focus', withState({ glass: true }), async t => {
+  await extras(t); await t.press(...Array(6).fill('down')); await t.see({ port: 'TV' });
+  const sizes = await t.run(() => {
+    const tray = document.getElementById('ports'), card = tray.querySelector('.card.on');
+    return { visible: [...tray.children].filter(e => !e.hidden).length, bottom: tray.getBoundingClientRect().bottom, card: getComputedStyle(card).height, ring: getComputedStyle(document.getElementById('finder'), '::before').borderTopWidth };
+  });
+  assert.equal(sizes.visible, 6); assert.equal(sizes.card, '132px'); assert.equal(sizes.ring, '4px'); assert.ok(sizes.bottom <= 1080);
+});
 test('the dim list can be cancelled or chosen', four, async t => {
   await t.row('General', 'Dim when idle'); await t.see({ list: '5 minutes' });
   await t.press('down', 'back'); await t.see({ list: null }); assert.equal((await t.look()).rows['Dim when idle'], '5 minutes');
