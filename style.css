@@ -171,11 +171,78 @@ body.glass[data-theme="black"] { --row: rgba(255,255,255,.08); --edge: rgba(255,
 .glass #plug img { position: absolute; top: 0; left: 0; width: 1154px; height: 650px; opacity: 0; transition: opacity .3s ease-out; will-change: opacity; }
 .glass #plug img.on { opacity: var(--tint); }
 .glass #side, .glass .row, .glass #list { border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--shine); }
-/* A glass frame around the picture. */
-.glass #home::before { content: ""; position: absolute; left: 164px; top: 188px; width: 1176px; height: 672px; border: 12px solid var(--row); border-radius: 40px; box-shadow: 0 0 0 1px var(--edge); }
-/* Each device sits on its own glass plate, and the highlight goes around the whole plate. */
-.glass .card { border-radius: 28px; background: var(--row); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 1px var(--shine); }
-.glass #cards.four .card { border-radius: 20px; }
-.glass .card::before, .glass #cards.four .card::before { width: 464px; height: auto; bottom: -4px; border-radius: 32px; }
-.glass #cards.four .card::before { border-radius: 24px; }
+/* Thin material edge outside the existing 1152 x 648 video aperture.
+   The border's inner edge is exactly at (176, 200); no layer covers live video. */
+.glass #home::before, .glass #finder::before {
+  content: ""; position: absolute; pointer-events: none;
+  left: 172px; top: 196px; width: 1160px; height: 656px;
+  border: 4px solid var(--row); border-radius: 32px;
+  box-shadow: 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine);
+}
+
+/* One shared glass tray, not a stack of separate plates. Cached ambient art
+   stays unchanged; gradients, edges and shadows are static, never live blur. */
+.glass {
+  --tray-surface: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.035));
+  --tray-edge: rgba(255,255,255,.17);
+  --tray-divider: rgba(255,255,255,.12);
+  --tray-focus: linear-gradient(157deg, rgba(255,255,255,.23), rgba(255,255,255,.075));
+  --tray-focus-edge: rgba(255,255,255,.26);
+  --tray-focus-shine: rgba(255,255,255,.56);
+  --tray-shadow: rgba(0,0,0,.30);
+}
+body.glass[data-theme="light"] {
+  --tray-surface: linear-gradient(145deg, rgba(255,255,255,.68), rgba(255,255,255,.25));
+  --tray-edge: rgba(255,255,255,.82);
+  --tray-divider: rgba(38,48,62,.12);
+  --tray-focus: linear-gradient(157deg, rgba(255,255,255,.95), rgba(255,255,255,.50));
+  --tray-focus-edge: rgba(49,71,96,.32);
+  --tray-focus-shine: rgba(255,255,255,.98);
+  --tray-shadow: rgba(32,47,67,.14);
+}
+body.glass[data-theme="black"] {
+  --tray-surface: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+  --tray-focus: linear-gradient(157deg, rgba(255,255,255,.19), rgba(255,255,255,.07));
+  --tray-shadow: rgba(0,0,0,.40);
+}
+.glass #cards, .glass #ports {
+  left: 1356px; top: 188px; width: 480px; padding: 12px;
+  border-radius: 32px; background-image: var(--tray-surface);
+  box-shadow: inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--tray-edge), 0 12px 30px var(--tray-shadow);
+}
+.glass #cards:empty, .glass #ports:empty { background: none; box-shadow: none; padding: 0; }
+.glass #cards .card, .glass #ports .card {
+  width: 456px; height: 216px; padding: 8px; margin: 0; border-radius: 24px;
+  background: transparent; box-shadow: none; z-index: 0;
+}
+.glass #cards.four .card, .glass #ports .card { height: 162px; padding: 9px 8px; border-radius: 18px; }
+.glass #ports.many .card { height: 132px; padding: 6px 8px; border-radius: 16px; }
+.glass #cards .text, .glass #ports .text { margin-left: 24px; padding-right: 8px; min-width: 0; flex: 1; }
+.glass #cards .card .handle { left: 148px; top: 148px; }
+.glass #cards.four .card .handle { left: 96px; top: 97px; }
+/* The focus plate is behind the original artwork and text, animating opacity
+   only; small transform transition retained from the original focus effect. */
+.glass #cards .card::before, .glass #ports .card::before {
+  top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto;
+  border: 1px solid var(--tray-focus-edge); border-radius: inherit;
+  background-image: var(--tray-focus);
+  box-shadow: inset 0 1px 0 var(--tray-focus-shine), inset 0 -1px 0 var(--tray-divider), 0 5px 12px var(--tray-shadow);
+  pointer-events: none; z-index: -1; will-change: auto;
+  transform: scale(.985); transition: opacity .14s ease-out, transform .16s ease-out;
+}
+.glass #cards .card.on::before, .glass #ports .card.on::before { transform: none; }
+.glass #cards .card:not(:last-child)::after, .glass #ports .card:not(:last-child)::after {
+  content: ""; position: absolute; bottom: 0; left: 232px; right: 20px;
+  height: 1px; background: var(--tray-divider); pointer-events: none;
+}
+.glass #cards.four .card::after, .glass #ports .card::after { left: 176px; }
+.glass #ports.many .card::after { left: 152px; }
+.glass #cards .card.on::after, .glass #ports .card.on::after { opacity: 0; }
+.glass #cards .card.held { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .glass #cards .card, .glass #ports .card, .glass #cards .card::before, .glass #ports .card::before,
+  .glass #glow img, .glass #plug img, .glass .view { transition: none; }
+  .glass #cards .card::before, .glass #ports .card::before { transform: none; }
+  .glass main { animation: none; }
+}
 .glass .row.on { border-color: transparent; box-shadow: none; }
