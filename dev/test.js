@@ -317,6 +317,22 @@ test('three-device glass tray fits safely and keeps the original large device ic
   });
   assert.deepEqual(sizes, ['216px', '200px', 672]);
 });
+test('empty preview has a solid theme-aware background that disappears for live video', withState({ glass: true }), async t => {
+  await t.run(() => { TV.dark = [1]; }); await finder(t);
+  await t.see({ port: 'HDMI 1', video: 'HDMI 1 preview' });
+  await t.press('up'); // keep the selected port while its signal changes
+  const backgrounds = await t.run(() => {
+    const el = document.getElementById('look'), body = document.body, old = body.dataset.theme;
+    const colors = ['dark', 'light', 'black'].map(theme => { body.dataset.theme = theme; return getComputedStyle(el).backgroundColor; });
+    body.dataset.theme = old;
+    const r = el.getBoundingClientRect();
+    return { colors, bounds: [r.x, r.y, r.width, r.height] };
+  });
+  assert.deepEqual(backgrounds, { colors: ['rgb(23, 28, 36)', 'rgb(244, 245, 247)', 'rgb(17, 18, 21)'], bounds: [176, 200, 1152, 648] });
+  await t.run(() => { TV.dark = []; });
+  await t.see({ ports: ['Live now', 'Connected', 'Connected', 'Not checked yet'] });
+  assert.equal(await t.run(() => getComputedStyle(document.getElementById('look')).display), 'none');
+});
 test('glass port tray fits six visible ports and keeps scrolling focus', withState({ glass: true }), async t => {
   await extras(t); await t.press(...Array(6).fill('down')); await t.see({ port: 'TV' });
   const sizes = await t.run(() => {
