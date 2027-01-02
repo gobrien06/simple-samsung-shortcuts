@@ -41,7 +41,7 @@ It's a normal app, not a modified TV: nothing is unlocked or replaced, and you r
 | ![Glass port finder](docs/glass-ports.png) Glass Tray in every port | |
 | ![Appearance settings with glass on](docs/glass-settings.png) Turn it on in Appearance | ![General settings](docs/settings.png) Settings |
 
-These come from the PC simulation. The launcher bundles [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License for consistent, legible typography on desktop and TV. The 68 KiB WOFF2 is loaded locally, with the TV's native font as a fallback.
+These come from the PC simulation. The launcher bundles [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License for consistent, legible typography on desktop and TV. The 68 KiB WOFF2 is loaded locally, with the TV's native font as a fallback. [Compare the typography options.](docs/font-comparison.png)
 
 ## Try it without a TV
 
