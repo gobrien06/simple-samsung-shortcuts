@@ -1,13 +1,21 @@
 /* Fixed 1920x1080 canvas. The TV browser is Chromium 85, so no newer CSS here.
    Smallest text is 22px so it stays readable from a sofa. */
+/* Bundled under the SIL Open Font License; one WOFF2 for all interface weights. */
+@font-face {
+  font-family: Geist;
+  src: url("fonts/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-body { --dx: 0px; --dy: 0px; --bg: #0b0c0f; --panel: #1a1c21; --edge: rgba(255,255,255,.1); --text: #fff; --soft: #fff; --row: rgba(255,255,255,.055); --focus: #eceef1; --on-focus: #121418; --tint: .4; }
+body { --ui-font: Geist, "SamsungOne", "Segoe UI", sans-serif; --dx: 0px; --dy: 0px; --bg: #0b0c0f; --panel: #1a1c21; --edge: rgba(255,255,255,.1); --text: #fff; --soft: #fff; --row: rgba(255,255,255,.055); --focus: #eceef1; --on-focus: #121418; --tint: .4; }
 body[data-theme="light"] { --bg: #e9eaec; --panel: #f8f8f9; --edge: rgba(0,0,0,.08); --text: #191c20; --soft: #191c20; --row: rgba(255,255,255,.65); --focus: #191c20; --on-focus: #fff; --tint: .16; }
 body[data-theme="black"] { --bg: #000; --panel: #0e0f11; --row: #0e0f11; --tint: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; }
 /* No page background: on the TV the live preview sits behind the page. #ambient paints the backdrop. */
-body { color: var(--text); font: 400 26px/1.35 "SamsungOne", "Segoe UI", sans-serif; }
+body { color: var(--text); font: 400 26px/1.35 var(--ui-font); }
 svg { display: block; }
 
 .appletv { --a: #0f1828; --b: #2d4568; --c: #8ba6c8; }
@@ -32,7 +40,7 @@ svg { display: block; }
 #glow img.on { opacity: var(--tint); }
 .sub #glow { display: none; }
 
-#clock { position: absolute; left: 1364px; top: 92px; font-size: 72px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+#clock { position: absolute; left: 1364px; top: 92px; font-size: 72px; font-weight: 300; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
 #side { position: absolute; top: 200px; left: 56px; width: 80px; padding: 8px; border-radius: 24px; background: var(--row); border: 1px solid var(--edge); overflow: hidden; }
 #side.open { width: 256px; background: var(--panel); }
@@ -102,7 +110,7 @@ main > * { pointer-events: auto; }
 #tip { position: absolute; left: 180px; top: 868px; font-size: 24px; }
 #message { position: absolute; left: 480px; top: 868px; width: 848px; text-align: right; font-size: 24px; }
 
-#log { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; padding: 60px 80px; background: #0b0c0f; color: #fff; font: 400 24px/1.4 "SamsungOne", "Segoe UI", sans-serif; white-space: pre-wrap; overflow: hidden; }
+#log { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; padding: 60px 80px; background: #0b0c0f; color: #fff; font: 400 24px/1.4 var(--ui-font); white-space: pre-wrap; overflow: hidden; }
 #mock { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(160deg, #20303f 55%, #3d5a4c 55%, #263c35); }
 #mock.preview { z-index: -1; width: 1152px; height: 648px; }
 #mock.full { top: 0; left: 0; width: 1920px; height: 1080px; }

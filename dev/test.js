@@ -94,6 +94,17 @@ function helpers(page) {
 const four = { state: FOUR };
 const withState = extra => ({ state: Object.assign({}, FOUR, extra) });
 
+test('the bundled Geist interface font loads locally', four, async t => {
+  const loaded = await t.run(async () => {
+    const expected = await document.fonts.load('400 26px Geist');
+    await document.fonts.ready;
+    return { faceLoaded: expected.some(f => f.status === 'loaded'), family: getComputedStyle(document.body).fontFamily };
+  });
+  assert.ok(loaded.faceLoaded, 'Geist font must not fall back silently');
+  assert.match(loaded.family, /^Geist,/);
+  assert.ok(t.page.requests.some(u => u.endsWith('/fonts/Geist-Variable.woff2')), 'the font is loaded from the local package');
+});
+
 // Opening devices
 test('shows devices in the saved order, with the last one selected', withState({ last: 3 }), async t => {
   await t.see({ cards: ['Apple TV', 'Switch', 'Steam Deck', 'PS5'], focus: 'Steam Deck', video: 'none' });
