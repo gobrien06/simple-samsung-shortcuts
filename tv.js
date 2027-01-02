@@ -60,6 +60,11 @@ var TV = (function () {
       },
       // The TV reports false for a moment after switching, so ask more than once.
       signal: function () { try { return tizen.tvwindow.getSource('MAIN').signal !== false; } catch (e) { return true; } },
+      // Unlike the playback fallback, the monitor must not mistake missing signal data for a picture.
+      picture: function () {
+        try { var signal = tizen.tvwindow.getSource('MAIN').signal; return typeof signal === 'boolean' ? signal : null; }
+        catch (e) { return null; }
+      },
       connected: function () {   // [{port, name}], name as shown in the TV's own source list
         return new Promise(function (ok, fail) {
           tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (v) {
@@ -121,6 +126,7 @@ var TV = (function () {
     extra: [],   // other inputs, such as { port: 'TV1', type: 'TV', number: 1, name: '', connected: true }
     others: function () { return later(function () { return TV.extra.slice(); }); },
     signal: function () { return TV.awake && TV.dark.indexOf(TV.showing) < 0; },
+    picture: function () { return TV.signal(); },
     show: function (port, rect, method) {
       return later(function () {
         note(title(port) + (rect ? ' preview' : ' full screen, way ' + method));

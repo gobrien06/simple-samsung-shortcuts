@@ -202,12 +202,28 @@ test('Exit leaves without coming back', four, async t => {
 });
 
 // Every port
-const finder = t => t.row('Inputs', 'See every port live');
+const finder = t => t.row('Inputs', 'Port Activity Monitor');
 test('every port is checked in turn and gets a status', four, async t => {
   await t.run(() => { TV.dark = [2, 4]; }); await finder(t);
   await t.see({ screen: 'finder', video: 'HDMI 1 preview', port: 'HDMI 1' });
-  await t.see({ port: 'HDMI 4', ports: ['Has a picture', 'Connected, no picture', 'Has a picture', 'Nothing detected'] }, 25000);
-  await t.run(() => { TV.dark = []; }); await t.see({ ports: ['Has a picture', 'Connected, no picture', 'Has a picture', 'Live now'] });
+  await t.see({ port: 'HDMI 4', ports: ['Last seen live', 'Last: no picture', 'Last seen live', 'Nothing detected'] }, 25000);
+  await t.run(() => { TV.dark = []; }); await t.see({ ports: ['Last seen live', 'Last: no picture', 'Last seen live', 'Live now'] });
+});
+test('the activity monitor rechecks unselected ports after a quiet period', four, async t => {
+  await finder(t);
+  await t.see({ port: 'HDMI 4', ports: ['Last seen live', 'Last seen live', 'Last seen live', 'Live now'] }, 15000);
+  assert.equal(await t.run(() => document.querySelector('#finder h1').textContent), 'Port Activity Monitor');
+  assert.equal(await t.run(() => document.getElementById('keys')), null);
+  await t.run(() => { TV.dark = [2]; skipTime(31000); });
+  await t.see({ port: 'HDMI 4', ports: ['Last seen live', 'Last: no picture', 'Last seen live', 'Live now'] }, 20000);
+  await t.press('up'); await t.see({ port: 'HDMI 3' });
+  await t.stays({ port: 'HDMI 3' }, 2500);
+  await t.press('ok'); await t.see({ video: 'HDMI 3 full' });
+  await t.run(() => skipTime(31000)); await t.stays({ video: 'HDMI 3 full' }, 2500);
+});
+test('an unavailable signal is not reported as live', four, async t => {
+  await t.run(() => { TV.picture = () => null; }); await finder(t);
+  await t.see({ ports: ['Signal unavailable', 'Connected', 'Connected', 'Not checked yet'] }, 6000);
 });
 test('a port can be looked at, opened and set up from the list of ports', four, async t => {
   await finder(t); await t.press('down', 'down'); await t.see({ port: 'HDMI 3', video: 'HDMI 3 preview' });
@@ -226,7 +242,7 @@ const EXTRA = [{ port: 'AV1', type: 'AV', number: 1, name: 'WWWWWWWWWWWWWWWW', c
 const extras = async t => { await t.run(e => { TV.extra = e; }, EXTRA); await finder(t); await wait(400); };
 test('ports that are not HDMI are checked, and can be opened but not set up', withState({ last: 2 }), async t => {
   await t.run(e => { TV.extra = e; TV.dark = ['AV1']; }, EXTRA.slice(0, 1).concat(EXTRA[2])); await finder(t);
-  await t.see({ port: 'TV', video: 'TV1 preview', ports: ['Has a picture', 'Has a picture', 'Has a picture', 'Has a picture', 'Nothing detected', 'Live now'] }, 28000);
+  await t.see({ port: 'TV', video: 'TV1 preview', ports: ['Last seen live', 'Last seen live', 'Last seen live', 'Last seen live', 'Last: no signal', 'Live now'] }, 28000);
   await t.press('right'); await t.stays({ screen: 'finder', port: 'TV' }, 300);
   await t.press('ok'); await t.see({ video: 'TV1 full' });
   await t.run(() => TV.hide()); await t.see({ video: 'none' }); await t.hide(false); await t.see({ video: 'TV1 full' });   // after standby
@@ -300,6 +316,22 @@ test('three-device glass tray fits safely and keeps the original large device ic
     return [getComputedStyle(card).height, getComputedStyle(card.querySelector('.art')).width, tray.getBoundingClientRect().height];
   });
   assert.deepEqual(sizes, ['216px', '200px', 672]);
+});
+test('empty preview has a solid theme-aware background that disappears for live video', withState({ glass: true }), async t => {
+  await t.run(() => { TV.dark = [1]; }); await finder(t);
+  await t.see({ port: 'HDMI 1', video: 'HDMI 1 preview' });
+  await t.press('up'); // keep the selected port while its signal changes
+  const backgrounds = await t.run(() => {
+    const el = document.getElementById('look'), body = document.body, old = body.dataset.theme;
+    const colors = ['dark', 'light', 'black'].map(theme => { body.dataset.theme = theme; return getComputedStyle(el).backgroundColor; });
+    body.dataset.theme = old;
+    const r = el.getBoundingClientRect();
+    return { colors, bounds: [r.x, r.y, r.width, r.height] };
+  });
+  assert.deepEqual(backgrounds, { colors: ['rgb(23, 28, 36)', 'rgb(244, 245, 247)', 'rgb(17, 18, 21)'], bounds: [176, 200, 1152, 648] });
+  await t.run(() => { TV.dark = []; });
+  await t.see({ ports: ['Live now', 'Connected', 'Connected', 'Not checked yet'] });
+  assert.equal(await t.run(() => getComputedStyle(document.getElementById('look')).display), 'none');
 });
 test('glass port tray fits six visible ports and keeps scrolling focus', withState({ glass: true }), async t => {
   await extras(t); await t.press(...Array(6).fill('down')); await t.see({ port: 'TV' });
